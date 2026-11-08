@@ -27,6 +27,7 @@ export default function SignUpScreen() {
   const [retypePassword, setRetypePassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showRetypePassword, setShowRetypePassword] = useState(false);
+  const [focusedField, setFocusedField] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSignUp = () => {
@@ -35,17 +36,17 @@ export default function SignUpScreen() {
       signup(name || 'Jobby Miller', email || 'jobby@avex.com');
       setIsLoading(false);
       router.replace('/(tabs)');
-    }, 1000);
+    }, 800);
   };
 
   return (
     <View style={styles.container}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
 
-      {/* Decorative Organic Fluid Blobs from the design */}
-      <View style={styles.topRightBlob} />
-      <View style={styles.topRightInnerBlob} />
-      <View style={styles.bottomLeftBlob} />
+      {/* Decorative Organic Fluid Wave Blobs in warm soft peach & light gray */}
+      <View style={styles.topRightWaveOuter} />
+      <View style={styles.topRightWaveInner} />
+      <View style={styles.bottomLeftWave} />
 
       <SafeAreaView edges={['top', 'bottom']} style={styles.safeContainer}>
         <KeyboardAvoidingView
@@ -58,12 +59,12 @@ export default function SignUpScreen() {
               onPress={() => router.back()}
               activeOpacity={0.8}
               accessibilityLabel="Go back">
-              <Feather name="chevron-left" size={24} color={BrandColors.white} />
+              <Feather name="chevron-left" size={24} color={BrandColors.heading} />
             </TouchableOpacity>
 
             <View style={styles.brandBadge}>
               <View style={styles.brandIconCircle}>
-                <Ionicons name="bag-handle" size={16} color={BrandColors.primary} />
+                <Ionicons name="bag-handle" size={16} color={BrandColors.white} />
               </View>
               <Text style={styles.brandText}>Avex</Text>
             </View>
@@ -84,55 +85,76 @@ export default function SignUpScreen() {
               <Text style={styles.title}>
                 Hey,{'\n'}Let&apos;s Sign Up!
               </Text>
+              <Text style={styles.subtitle}>
+                Create an Avex account to enjoy member perks & quick delivery
+              </Text>
             </View>
 
-            {/* Form Fields: Translucent Frosted Glass Pills */}
+            {/* Form Fields: Product Card Light Grey Pills (#F6F6F8) */}
             <View style={styles.formContainer}>
               {/* Full Name */}
-              <View style={styles.inputWrapper}>
+              <View
+                style={[
+                  styles.inputWrapper,
+                  focusedField === 'name' && styles.inputWrapperFocused,
+                ]}>
                 <TextInput
                   value={name}
                   onChangeText={setName}
                   placeholder="Full Name"
-                  placeholderTextColor="rgba(255, 255, 255, 0.72)"
+                  placeholderTextColor="#9CA3AF"
                   autoCapitalize="words"
+                  onFocus={() => setFocusedField('name')}
+                  onBlur={() => setFocusedField(null)}
                   style={styles.textInput}
                 />
                 <Feather
                   name="user"
-                  size={18}
-                  color="rgba(255, 255, 255, 0.85)"
+                  size={19}
+                  color={focusedField === 'name' ? BrandColors.primary : '#9CA3AF'}
                   style={styles.inputRightIcon}
                 />
               </View>
 
               {/* Email */}
-              <View style={styles.inputWrapper}>
+              <View
+                style={[
+                  styles.inputWrapper,
+                  focusedField === 'email' && styles.inputWrapperFocused,
+                ]}>
                 <TextInput
                   value={email}
                   onChangeText={setEmail}
                   placeholder="Email"
-                  placeholderTextColor="rgba(255, 255, 255, 0.72)"
+                  placeholderTextColor="#9CA3AF"
                   keyboardType="email-address"
                   autoCapitalize="none"
+                  onFocus={() => setFocusedField('email')}
+                  onBlur={() => setFocusedField(null)}
                   style={styles.textInput}
                 />
                 <Feather
                   name="mail"
-                  size={18}
-                  color="rgba(255, 255, 255, 0.85)"
+                  size={19}
+                  color={focusedField === 'email' ? BrandColors.primary : '#9CA3AF'}
                   style={styles.inputRightIcon}
                 />
               </View>
 
               {/* Password */}
-              <View style={styles.inputWrapper}>
+              <View
+                style={[
+                  styles.inputWrapper,
+                  focusedField === 'password' && styles.inputWrapperFocused,
+                ]}>
                 <TextInput
                   value={password}
                   onChangeText={setPassword}
                   placeholder="Password"
-                  placeholderTextColor="rgba(255, 255, 255, 0.72)"
+                  placeholderTextColor="#9CA3AF"
                   secureTextEntry={!showPassword}
+                  onFocus={() => setFocusedField('password')}
+                  onBlur={() => setFocusedField(null)}
                   style={styles.textInput}
                 />
                 <TouchableOpacity
@@ -142,20 +164,26 @@ export default function SignUpScreen() {
                   style={styles.inputRightIcon}>
                   <Feather
                     name={showPassword ? 'eye' : 'eye-off'}
-                    size={18}
-                    color="rgba(255, 255, 255, 0.85)"
+                    size={19}
+                    color={focusedField === 'password' ? BrandColors.primary : '#9CA3AF'}
                   />
                 </TouchableOpacity>
               </View>
 
               {/* Retype Password */}
-              <View style={styles.inputWrapper}>
+              <View
+                style={[
+                  styles.inputWrapper,
+                  focusedField === 'retype' && styles.inputWrapperFocused,
+                ]}>
                 <TextInput
                   value={retypePassword}
                   onChangeText={setRetypePassword}
                   placeholder="Retype Password"
-                  placeholderTextColor="rgba(255, 255, 255, 0.72)"
+                  placeholderTextColor="#9CA3AF"
                   secureTextEntry={!showRetypePassword}
+                  onFocus={() => setFocusedField('retype')}
+                  onBlur={() => setFocusedField(null)}
                   style={styles.textInput}
                 />
                 <TouchableOpacity
@@ -165,34 +193,38 @@ export default function SignUpScreen() {
                   style={styles.inputRightIcon}>
                   <Feather
                     name={showRetypePassword ? 'eye' : 'eye-off'}
-                    size={18}
-                    color="rgba(255, 255, 255, 0.85)"
+                    size={19}
+                    color={focusedField === 'retype' ? BrandColors.primary : '#9CA3AF'}
                   />
                 </TouchableOpacity>
               </View>
 
-              {/* Primary Action Button: Solid Pure White Pill */}
+              {/* Primary Action Button: SOLID ORANGE with WHITE TEXT */}
               <TouchableOpacity
-                style={styles.whiteButton}
+                style={[styles.orangeButton, isLoading && styles.orangeButtonDisabled]}
                 onPress={handleSignUp}
                 activeOpacity={0.9}
                 disabled={isLoading}>
-                <Text style={styles.whiteButtonText}>Sign Up →</Text>
+                {isLoading ? (
+                  <ActivityIndicator color={BrandColors.white} />
+                ) : (
+                  <Text style={styles.orangeButtonText}>Sign Up →</Text>
+                )}
               </TouchableOpacity>
 
-              {/* Divider: Or Login With */}
+              {/* Divider */}
               <View style={styles.dividerRow}>
                 <View style={styles.dividerLine} />
                 <Text style={styles.dividerText}>Or Sign Up With</Text>
                 <View style={styles.dividerLine} />
               </View>
 
-              {/* Google Pill Button */}
+              {/* Google Button */}
               <TouchableOpacity
                 style={styles.googleButton}
                 onPress={handleSignUp}
-                activeOpacity={0.9}>
-                <Ionicons name="logo-google" size={19} color="#EA4335" style={{ marginRight: 8 }} />
+                activeOpacity={0.88}>
+                <Ionicons name="logo-google" size={19} color="#EA4335" style={{ marginRight: 10 }} />
                 <Text style={styles.googleButtonText}>Login With Google</Text>
               </TouchableOpacity>
             </View>
@@ -210,15 +242,15 @@ export default function SignUpScreen() {
         </KeyboardAvoidingView>
       </SafeAreaView>
 
-      {/* Loading Overlay State (from design Image 3) */}
+      {/* Loading Overlay */}
       {isLoading && (
         <View style={styles.loadingOverlay}>
           <View style={styles.loadingCard}>
             <View style={styles.loadingIconCircle}>
-              <Ionicons name="bag-handle" size={28} color={BrandColors.primary} />
+              <Ionicons name="bag-handle" size={28} color={BrandColors.white} />
             </View>
-            <ActivityIndicator size="small" color={BrandColors.white} style={{ marginVertical: 8 }} />
-            <Text style={styles.loadingText}>Loading..</Text>
+            <ActivityIndicator size="small" color={BrandColors.primary} style={{ marginVertical: 8 }} />
+            <Text style={styles.loadingText}>Creating account..</Text>
           </View>
         </View>
       )}
@@ -229,7 +261,7 @@ export default function SignUpScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FF5400',
+    backgroundColor: '#FFFFFF',
     position: 'relative',
     overflow: 'hidden',
   },
@@ -237,39 +269,37 @@ const styles = StyleSheet.create({
     flex: 1,
     zIndex: 10,
   },
-  /* Fluid Blobs from the reference design */
-  topRightBlob: {
+  /* Fluid Decorative Waves in soft peach/orange accent on clean white */
+  topRightWaveOuter: {
     position: 'absolute',
-    top: -50,
+    top: -60,
     right: -50,
-    width: 250,
-    height: 250,
-    borderRadius: 125,
-    backgroundColor: '#FF7A33',
-    opacity: 0.85,
+    width: 260,
+    height: 260,
+    borderRadius: 130,
+    backgroundColor: '#FFF2EB',
     zIndex: 1,
   },
-  topRightInnerBlob: {
+  topRightWaveInner: {
     position: 'absolute',
-    top: -20,
-    right: -10,
-    width: 170,
-    height: 190,
-    borderRadius: 85,
-    backgroundColor: '#FFA166',
-    opacity: 0.6,
+    top: -30,
+    right: -20,
+    width: 180,
+    height: 200,
+    borderRadius: 90,
+    backgroundColor: '#FFE3D4',
+    opacity: 0.85,
     zIndex: 2,
     transform: [{ rotate: '25deg' }],
   },
-  bottomLeftBlob: {
+  bottomLeftWave: {
     position: 'absolute',
     bottom: -90,
     left: -70,
-    width: 220,
-    height: 220,
-    borderRadius: 110,
-    backgroundColor: '#FF691A',
-    opacity: 0.7,
+    width: 210,
+    height: 210,
+    borderRadius: 105,
+    backgroundColor: '#F8F9FB',
     zIndex: 1,
   },
   headerRow: {
@@ -280,10 +310,10 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.small,
   },
   backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: BrandColors.cardGray,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -293,29 +323,29 @@ const styles = StyleSheet.create({
     gap: 7,
   },
   brandIconCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: BrandColors.white,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: BrandColors.primary,
     justifyContent: 'center',
     alignItems: 'center',
   },
   brandText: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: '900',
-    color: BrandColors.white,
+    color: BrandColors.heading,
     letterSpacing: -0.3,
   },
   guestBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
     borderRadius: BorderRadius.full,
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    backgroundColor: BrandColors.cardGray,
   },
   guestBtnText: {
     fontSize: 12,
     fontWeight: '700',
-    color: BrandColors.white,
+    color: BrandColors.secondaryText,
   },
   scrollContent: {
     paddingHorizontal: Spacing.extraLarge,
@@ -330,46 +360,61 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 34,
     fontWeight: '800',
-    color: BrandColors.white,
+    color: BrandColors.heading,
     lineHeight: 42,
     letterSpacing: -0.5,
+  },
+  subtitle: {
+    fontSize: 14,
+    color: BrandColors.secondaryText,
+    marginTop: 6,
   },
   formContainer: {
     gap: Spacing.medium,
   },
+  /* Input fields using the product-card light grey (#F6F6F8) */
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    backgroundColor: BrandColors.cardGray,
     borderRadius: 22,
     height: 54,
     paddingHorizontal: Spacing.regular,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.35)',
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+  },
+  inputWrapperFocused: {
+    borderColor: BrandColors.primary,
+    backgroundColor: '#FFFFFF',
+    ...Shadows.soft,
   },
   textInput: {
     flex: 1,
     fontSize: 15,
-    color: BrandColors.white,
-    fontWeight: '500',
+    color: BrandColors.heading,
+    fontWeight: '600',
   },
   inputRightIcon: {
     paddingLeft: Spacing.small,
   },
-  whiteButton: {
-    backgroundColor: BrandColors.white,
-    height: 52,
+  /* Primary Action Button: Solid Orange with White Text */
+  orangeButton: {
+    backgroundColor: BrandColors.primary,
+    height: 54,
     borderRadius: BorderRadius.full,
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: Spacing.small,
-    ...Shadows.card,
+    ...Shadows.primaryBtn,
   },
-  whiteButtonText: {
+  orangeButtonDisabled: {
+    opacity: 0.75,
+  },
+  orangeButtonText: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#FF5400',
-    letterSpacing: 0.2,
+    color: BrandColors.white,
+    letterSpacing: 0.3,
   },
   dividerRow: {
     flexDirection: 'row',
@@ -379,27 +424,28 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.28)',
+    backgroundColor: BrandColors.border,
   },
   dividerText: {
     fontSize: 12,
-    color: 'rgba(255, 255, 255, 0.82)',
+    color: BrandColors.secondaryText,
     paddingHorizontal: Spacing.medium,
     fontWeight: '600',
   },
   googleButton: {
-    backgroundColor: BrandColors.white,
+    backgroundColor: BrandColors.cardGray,
     height: 52,
     borderRadius: BorderRadius.full,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    ...Shadows.card,
+    borderWidth: 1,
+    borderColor: BrandColors.border,
   },
   googleButtonText: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
-    color: '#222222',
+    color: BrandColors.heading,
   },
   footerRow: {
     flexDirection: 'row',
@@ -410,12 +456,12 @@ const styles = StyleSheet.create({
   },
   footerPrompt: {
     fontSize: 14,
-    color: 'rgba(255, 255, 255, 0.88)',
+    color: BrandColors.secondaryText,
   },
   footerLink: {
     fontSize: 14,
     fontWeight: '800',
-    color: BrandColors.white,
+    color: BrandColors.primary,
     textDecorationLine: 'underline',
   },
   /* Loading Overlay */
@@ -425,7 +471,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(20, 20, 24, 0.65)',
+    backgroundColor: 'rgba(255, 255, 255, 0.88)',
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 99,
@@ -436,19 +482,18 @@ const styles = StyleSheet.create({
     padding: Spacing.extraLarge,
   },
   loadingIconCircle: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    backgroundColor: BrandColors.white,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: BrandColors.primary,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: Spacing.small,
-    ...Shadows.card,
+    ...Shadows.primaryBtn,
   },
   loadingText: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '700',
-    color: BrandColors.white,
-    letterSpacing: 0.5,
+    color: BrandColors.heading,
   },
 });

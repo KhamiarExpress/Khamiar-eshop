@@ -19,6 +19,7 @@ export default function ForgotPasswordScreen() {
   const router = useRouter();
   const [resetMethod, setResetMethod] = useState<'email' | 'phone'>('phone');
   const [contactValue, setContactValue] = useState('');
+  const [isFocused, setIsFocused] = useState(false);
   const [isSent, setIsSent] = useState(false);
 
   const handleContinue = () => {
@@ -31,11 +32,11 @@ export default function ForgotPasswordScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
 
-      {/* Decorative Organic Fluid Blobs from the design */}
-      <View style={styles.topRightBlob} />
-      <View style={styles.topRightInnerBlob} />
+      {/* Decorative Organic Fluid Waves in soft peach/orange accent on clean white */}
+      <View style={styles.topRightWaveOuter} />
+      <View style={styles.topRightWaveInner} />
 
       <SafeAreaView edges={['top', 'bottom']} style={styles.safeContainer}>
         <KeyboardAvoidingView
@@ -48,17 +49,17 @@ export default function ForgotPasswordScreen() {
               onPress={() => router.back()}
               activeOpacity={0.8}
               accessibilityLabel="Go back">
-              <Feather name="chevron-left" size={24} color={BrandColors.white} />
+              <Feather name="chevron-left" size={24} color={BrandColors.heading} />
             </TouchableOpacity>
 
             <View style={styles.brandBadge}>
               <View style={styles.brandIconCircle}>
-                <Ionicons name="bag-handle" size={16} color={BrandColors.primary} />
+                <Ionicons name="bag-handle" size={16} color={BrandColors.white} />
               </View>
               <Text style={styles.brandText}>Avex</Text>
             </View>
 
-            <View style={{ width: 40 }} />
+            <View style={{ width: 42 }} />
           </View>
 
           <ScrollView
@@ -78,48 +79,74 @@ export default function ForgotPasswordScreen() {
                 style={styles.radioOption}
                 onPress={() => setResetMethod('email')}
                 activeOpacity={0.8}>
-                <View style={styles.radioOuter}>
+                <View
+                  style={[
+                    styles.radioOuter,
+                    resetMethod === 'email' && styles.radioOuterActive,
+                  ]}>
                   {resetMethod === 'email' && <View style={styles.radioInner} />}
                 </View>
-                <Text style={styles.radioLabel}>Email</Text>
+                <Text
+                  style={[
+                    styles.radioLabel,
+                    resetMethod === 'email' && styles.radioLabelActive,
+                  ]}>
+                  Email
+                </Text>
               </TouchableOpacity>
 
               <TouchableOpacity
                 style={styles.radioOption}
                 onPress={() => setResetMethod('phone')}
                 activeOpacity={0.8}>
-                <View style={styles.radioOuter}>
+                <View
+                  style={[
+                    styles.radioOuter,
+                    resetMethod === 'phone' && styles.radioOuterActive,
+                  ]}>
                   {resetMethod === 'phone' && <View style={styles.radioInner} />}
                 </View>
-                <Text style={styles.radioLabel}>Phone</Text>
+                <Text
+                  style={[
+                    styles.radioLabel,
+                    resetMethod === 'phone' && styles.radioLabelActive,
+                  ]}>
+                  Phone
+                </Text>
               </TouchableOpacity>
             </View>
 
-            {/* Input Field: Translucent Glass Pill */}
-            <View style={styles.inputWrapper}>
+            {/* Input Field: Product Card Light Grey (#F6F6F8) */}
+            <View
+              style={[
+                styles.inputWrapper,
+                isFocused && styles.inputWrapperFocused,
+              ]}>
               <TextInput
                 value={contactValue}
                 onChangeText={setContactValue}
                 placeholder={resetMethod === 'phone' ? 'Phone Number' : 'Email Address'}
-                placeholderTextColor="rgba(255, 255, 255, 0.72)"
+                placeholderTextColor="#9CA3AF"
                 keyboardType={resetMethod === 'phone' ? 'phone-pad' : 'email-address'}
                 autoCapitalize="none"
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
                 style={styles.textInput}
               />
               <Feather
                 name={resetMethod === 'phone' ? 'phone' : 'mail'}
-                size={18}
-                color="rgba(255, 255, 255, 0.85)"
+                size={19}
+                color={isFocused ? BrandColors.primary : '#9CA3AF'}
                 style={styles.inputRightIcon}
               />
             </View>
 
-            {/* Primary Action Button: Solid White Pill */}
+            {/* Primary Action Button: Solid Orange with White Text */}
             <TouchableOpacity
-              style={styles.whiteButton}
+              style={styles.orangeButton}
               onPress={handleContinue}
               activeOpacity={0.9}>
-              <Text style={styles.whiteButtonText}>
+              <Text style={styles.orangeButtonText}>
                 {isSent ? 'OTP Sent!' : 'Continue →'}
               </Text>
             </TouchableOpacity>
@@ -129,7 +156,7 @@ export default function ForgotPasswordScreen() {
               style={styles.backToLoginRow}
               onPress={() => router.back()}
               activeOpacity={0.8}>
-              <Feather name="arrow-left" size={15} color="rgba(255, 255, 255, 0.9)" />
+              <Feather name="arrow-left" size={16} color={BrandColors.primary} />
               <Text style={styles.backToLoginText}>Back to Sign In</Text>
             </TouchableOpacity>
           </ScrollView>
@@ -142,7 +169,7 @@ export default function ForgotPasswordScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FF5400',
+    backgroundColor: '#FFFFFF',
     position: 'relative',
     overflow: 'hidden',
   },
@@ -150,26 +177,25 @@ const styles = StyleSheet.create({
     flex: 1,
     zIndex: 10,
   },
-  topRightBlob: {
+  topRightWaveOuter: {
     position: 'absolute',
-    top: -50,
+    top: -60,
     right: -50,
-    width: 250,
-    height: 250,
-    borderRadius: 125,
-    backgroundColor: '#FF7A33',
-    opacity: 0.85,
+    width: 260,
+    height: 260,
+    borderRadius: 130,
+    backgroundColor: '#FFF2EB',
     zIndex: 1,
   },
-  topRightInnerBlob: {
+  topRightWaveInner: {
     position: 'absolute',
-    top: -20,
-    right: -10,
-    width: 170,
-    height: 190,
-    borderRadius: 85,
-    backgroundColor: '#FFA166',
-    opacity: 0.6,
+    top: -30,
+    right: -20,
+    width: 180,
+    height: 200,
+    borderRadius: 90,
+    backgroundColor: '#FFE3D4',
+    opacity: 0.85,
     zIndex: 2,
     transform: [{ rotate: '25deg' }],
   },
@@ -181,10 +207,10 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.small,
   },
   backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: BrandColors.cardGray,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -194,17 +220,17 @@ const styles = StyleSheet.create({
     gap: 7,
   },
   brandIconCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: BrandColors.white,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: BrandColors.primary,
     justifyContent: 'center',
     alignItems: 'center',
   },
   brandText: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: '900',
-    color: BrandColors.white,
+    color: BrandColors.heading,
     letterSpacing: -0.3,
   },
   scrollContent: {
@@ -219,13 +245,13 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 32,
     fontWeight: '800',
-    color: BrandColors.white,
+    color: BrandColors.heading,
     letterSpacing: -0.5,
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 14,
-    color: 'rgba(255, 255, 255, 0.88)',
+    color: BrandColors.secondaryText,
     lineHeight: 21,
   },
   radioRow: {
@@ -240,58 +266,71 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   radioOuter: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
     borderWidth: 2,
-    borderColor: BrandColors.white,
+    borderColor: '#D1D5DB',
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+  },
+  radioOuterActive: {
+    borderColor: BrandColors.primary,
   },
   radioInner: {
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: BrandColors.white,
+    backgroundColor: BrandColors.primary,
   },
   radioLabel: {
     fontSize: 15,
+    fontWeight: '600',
+    color: BrandColors.secondaryText,
+  },
+  radioLabelActive: {
+    color: BrandColors.heading,
     fontWeight: '700',
-    color: BrandColors.white,
   },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    backgroundColor: BrandColors.cardGray,
     borderRadius: 22,
     height: 54,
     paddingHorizontal: Spacing.regular,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.35)',
+    borderWidth: 1.5,
+    borderColor: 'transparent',
     marginBottom: Spacing.large,
+  },
+  inputWrapperFocused: {
+    borderColor: BrandColors.primary,
+    backgroundColor: '#FFFFFF',
+    ...Shadows.soft,
   },
   textInput: {
     flex: 1,
     fontSize: 15,
-    color: BrandColors.white,
-    fontWeight: '500',
+    color: BrandColors.heading,
+    fontWeight: '600',
   },
   inputRightIcon: {
     paddingLeft: Spacing.small,
   },
-  whiteButton: {
-    backgroundColor: BrandColors.white,
-    height: 52,
+  orangeButton: {
+    backgroundColor: BrandColors.primary,
+    height: 54,
     borderRadius: BorderRadius.full,
     justifyContent: 'center',
     alignItems: 'center',
-    ...Shadows.card,
+    ...Shadows.primaryBtn,
   },
-  whiteButtonText: {
+  orangeButtonText: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#FF5400',
-    letterSpacing: 0.2,
+    color: BrandColors.white,
+    letterSpacing: 0.3,
   },
   backToLoginRow: {
     flexDirection: 'row',
@@ -303,6 +342,6 @@ const styles = StyleSheet.create({
   backToLoginText: {
     fontSize: 14,
     fontWeight: '700',
-    color: 'rgba(255, 255, 255, 0.95)',
+    color: BrandColors.primary,
   },
 });
