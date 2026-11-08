@@ -1,0 +1,154 @@
+import React, { createContext, useContext, useState } from 'react';
+import { PRODUCTS, Product, USER_PROFILE } from '@/data/mockData';
+
+export interface CartItem {
+  product: Product;
+  size: string;
+  color: string;
+  quantity: number;
+}
+
+export interface User {
+  name: string;
+  email: string;
+  avatar: string;
+  isLoggedIn: boolean;
+}
+
+interface ShopContextType {
+  products: Product[];
+  wishlist: string[];
+  cart: CartItem[];
+  user: User | null;
+  toggleWishlist: (productId: string) => void;
+  isWishlisted: (productId: string) => boolean;
+  addToCart: (product: Product, size: string, color: string, quantity: number) => void;
+  removeFromCart: (productId: string, size: string, color: string) => void;
+  updateQuantity: (productId: string, size: string, color: string, delta: number) => void;
+  cartCount: number;
+  cartTotal: number;
+  login: (email: string, name?: string) => void;
+  signup: (name: string, email: string) => void;
+  logout: () => void;
+}
+
+const ShopContext = createContext<ShopContextType | undefined>(undefined);
+
+export function ShopProvider({ children }: { children: React.ReactNode }) {
+  const [products] = useState<Product[]>(PRODUCTS);
+  const [wishlist, setWishlist] = useState<string[]>(['prod-3']);
+  const [user, setUser] = useState<User | null>({
+    name: USER_PROFILE.name,
+    email: 'jobby@avex.com',
+    avatar: USER_PROFILE.avatar,
+    isLoggedIn: true,
+  });
+
+  const [cart, setCart] = useState<CartItem[]>([
+    {
+      product: PRODUCTS[0],
+      size: 'S',
+      color: '#5B1E29',
+      quantity: 1,
+    },
+  ]);
+
+  const login = (email: string, name = 'Jobby') => {
+    setUser({
+      name,
+      email,
+      avatar: USER_PROFILE.avatar,
+      isLoggedIn: true,
+    });
+  };
+
+  const signup = (name: string, email: string) => {
+    setUser({
+      name,
+      email,
+      avatar: USER_PROFILE.avatar,
+      isLoggedIn: true,
+    });
+  };
+
+  const logout = () => {
+    setUser((prev) => (prev ? { ...prev, isLoggedIn: false } : null));
+  };
+
+  const toggleWishlist = (productId: string) => {
+    setWishlist((prev) =>
+      prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]
+    );
+  };
+
+  const isWishlisted = (productId: string) => wishlist.includes(productId);
+
+  const addToCart = (product: Product, size: string, color: string, quantity: number) => {
+    setCart((prev) => {
+      const existingIndex = prev.findIndex(
+        (item) => item.product.id === product.id && item.size === size && item.color === color
+      );
+      if (existingIndex > -1) {
+        const next = [...prev];
+        next[existingIndex].quantity += quantity;
+        return next;
+      }
+      return [...prev, { product, size, color, quantity }];
+    });
+  };
+
+  const removeFromCart = (productId: string, size: string, color: string) => {
+    setCart((prev) =>
+      prev.filter(
+        (item) => !(item.product.id === productId && item.size === size && item.color === color)
+      )
+    );
+  };
+
+  const updateQuantity = (productId: string, size: string, color: string, delta: number) => {
+    setCart((prev) =>
+      prev
+        .map((item) => {
+          if (item.product.id === productId && item.size === size && item.color === color) {
+            const nextQty = item.quantity + delta;
+            return nextQty > 0 ? { ...item, quantity: nextQty } : null;
+          }
+          return item;
+        })
+        .filter(Boolean) as CartItem[]
+    );
+  };
+
+  const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
+  const cartTotal = cart.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
+
+  return (
+    <ShopContext.Provider
+      value={{
+        products,
+        wishlist,
+        cart,
+        user,
+        toggleWishlist,
+        isWishlisted,
+        addToCart,
+        removeFromCart,
+        updateQuantity,
+        cartCount,
+        cartTotal,
+        login,
+        signup,
+        logout,
+      }}>
+      {children}
+    </ShopContext.Provider>
+  );
+}
+
+export function useShop() {
+  const context = useContext(ShopContext);
+  if (!context) {
+    throw new Error('useShop must be used within a ShopProvider');
+  }
+  return context;
+}
