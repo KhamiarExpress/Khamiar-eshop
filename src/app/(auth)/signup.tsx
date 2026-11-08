@@ -304,7 +304,7 @@ export default function SignUpScreen() {
                 <View style={styles.googleIconWrapper}>
                   <GoogleIcon size={19} />
                 </View>
-                <Text style={styles.googleButtonText}>Sign Up With Google</Text>
+                <Text style={styles.googleButtonText}>Google</Text>
               </TouchableOpacity>
             </View>
 
