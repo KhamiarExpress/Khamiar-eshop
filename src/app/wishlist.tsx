@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Feather } from '@expo/vector-icons';
+import { Feather, Ionicons } from '@expo/vector-icons';
 import { BrandColors, BorderRadius, Spacing, Shadows } from '@/constants/theme';
 import { useShop } from '@/context/ShopContext';
 import { formatTSh } from '@/data/mockData';
@@ -175,7 +175,7 @@ export default function WishlistScreen() {
                       onPress={() => toggleWishlist(product.id)}
                       hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                       activeOpacity={0.7}>
-                      <Feather name="heart" size={18} color={BrandColors.primary} />
+                      <Ionicons name="heart" size={19} color={BrandColors.primary} />
                     </TouchableOpacity>
                   </View>
 

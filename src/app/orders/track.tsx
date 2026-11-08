@@ -126,6 +126,39 @@ export default function OrderTrackingScreen() {
           </View>
         </View>
 
+        {/* Live Route Visualization Map Card */}
+        <View style={styles.mapCard}>
+          <View style={styles.mapHeaderRow}>
+            <View style={styles.livePulseRow}>
+              <View style={styles.liveGreenDot} />
+              <Text style={styles.liveText}>LIVE TRANSIT</Text>
+            </View>
+            <Text style={styles.mapEtaBadge}>Est. 25-35 mins</Text>
+          </View>
+
+          {/* Visual Route Track */}
+          <View style={styles.routeTrackContainer}>
+            <View style={styles.routePointHub}>
+              <Ionicons name="business" size={14} color="#6B7280" />
+            </View>
+            <View style={styles.routePathLine}>
+              <View style={styles.routePathFill} />
+              <View style={styles.riderVehiclePin}>
+                <Ionicons name="bicycle" size={13} color={BrandColors.white} />
+              </View>
+            </View>
+            <View style={styles.routePointDestination}>
+              <Ionicons name="home" size={14} color={BrandColors.primary} />
+            </View>
+          </View>
+
+          <View style={styles.routeLabelsRow}>
+            <Text style={styles.routeHubText}>Mwenge Hub</Text>
+            <Text style={styles.routeMidText}>Bagamoyo Rd</Text>
+            <Text style={styles.routeDestText}>Your Doorstep</Text>
+          </View>
+        </View>
+
         {/* Delivery Courier / Rider Card */}
         <View style={styles.riderCard}>
           <View style={styles.riderAvatar}>
@@ -307,6 +340,110 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
     color: BrandColors.heading,
+  },
+  mapCard: {
+    backgroundColor: '#1E1E24',
+    borderRadius: BorderRadius.xl,
+    padding: Spacing.regular,
+    ...Shadows.card,
+  },
+  mapHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 14,
+  },
+  livePulseRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  liveGreenDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#10B981',
+  },
+  liveText: {
+    fontSize: 11,
+    fontWeight: '900',
+    color: '#10B981',
+    letterSpacing: 1,
+  },
+  mapEtaBadge: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: BrandColors.white,
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: BorderRadius.full,
+  },
+  routeTrackContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+  },
+  routePointHub: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#2A2A33',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  routePathLine: {
+    flex: 1,
+    height: 4,
+    backgroundColor: '#2E2E3A',
+    position: 'relative',
+    marginHorizontal: 4,
+  },
+  routePathFill: {
+    width: '60%',
+    height: '100%',
+    backgroundColor: BrandColors.primary,
+  },
+  riderVehiclePin: {
+    position: 'absolute',
+    top: -11,
+    left: '55%',
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: BrandColors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#1E1E24',
+  },
+  routePointDestination: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#FFF2EB',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  routeLabelsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 6,
+  },
+  routeHubText: {
+    fontSize: 11,
+    color: '#8A8A93',
+    fontWeight: '500',
+  },
+  routeMidText: {
+    fontSize: 11,
+    color: BrandColors.primary,
+    fontWeight: '700',
+  },
+  routeDestText: {
+    fontSize: 11,
+    color: BrandColors.white,
+    fontWeight: '700',
   },
   riderCard: {
     flexDirection: 'row',

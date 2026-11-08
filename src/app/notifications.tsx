@@ -354,6 +354,8 @@ const styles = StyleSheet.create({
   cardUnread: {
     backgroundColor: '#FFF9F5',
     borderColor: '#FFD9C6',
+    borderLeftWidth: 4,
+    borderLeftColor: BrandColors.primary,
   },
   typeIconCircle: {
     width: 42,

@@ -280,11 +280,15 @@ export default function CouponsScreen() {
                         {coupon.discountText}
                       </Text>
                     </View>
-                    <View
+                    <TouchableOpacity
                       style={[
                         styles.codeTag,
                         isAvailable ? { backgroundColor: '#FFF2EB' } : { backgroundColor: '#ECECEC' },
-                      ]}>
+                      ]}
+                      onPress={() =>
+                        Alert.alert('Code Copied! 📋', `Promo code "${coupon.code}" copied to clipboard.`)
+                      }
+                      activeOpacity={0.7}>
                       <Text
                         style={[
                           styles.codeTagText,
@@ -292,7 +296,13 @@ export default function CouponsScreen() {
                         ]}>
                         {coupon.code}
                       </Text>
-                    </View>
+                      <Feather
+                        name="copy"
+                        size={10}
+                        color={isAvailable ? BrandColors.primary : '#767676'}
+                        style={{ marginLeft: 4 }}
+                      />
+                    </TouchableOpacity>
                   </View>
 
                   <Text style={styles.ticketTitle}>{coupon.title}</Text>
@@ -510,6 +520,8 @@ const styles = StyleSheet.create({
     letterSpacing: -0.3,
   },
   codeTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: BorderRadius.sm,

@@ -19,11 +19,46 @@ import { formatTSh } from '@/data/mockData';
 import { useSafeBack } from '@/hooks/useSafeBack';
 
 const PAYMENT_METHODS = [
-  { id: 'mpesa', name: 'M-Pesa (Vodacom)', icon: 'smartphone', type: 'mobile' },
-  { id: 'tigopesa', name: 'Tigo Pesa', icon: 'smartphone', type: 'mobile' },
-  { id: 'airtel', name: 'Airtel Money', icon: 'smartphone', type: 'mobile' },
-  { id: 'card', name: 'Credit / Debit Card (Visa, MC)', icon: 'credit-card', type: 'card' },
-  { id: 'cod', name: 'Cash on Delivery', icon: 'dollar-sign', type: 'cash' },
+  {
+    id: 'mpesa',
+    name: 'Vodacom M-Pesa',
+    subtitle: 'Pay instantly via +255 754 ••• 456',
+    brandColor: '#E11900',
+    brandLetter: 'M',
+    type: 'mobile',
+  },
+  {
+    id: 'tigopesa',
+    name: 'Tigo Pesa',
+    subtitle: 'Direct mobile wallet push',
+    brandColor: '#00377B',
+    brandLetter: 'T',
+    type: 'mobile',
+  },
+  {
+    id: 'airtel',
+    name: 'Airtel Money',
+    subtitle: 'Instant mobile payment',
+    brandColor: '#E30613',
+    brandLetter: 'A',
+    type: 'mobile',
+  },
+  {
+    id: 'card',
+    name: 'Credit / Debit Card',
+    subtitle: 'Visa, Mastercard & CRDB SimBanking',
+    brandColor: '#1A1F71',
+    brandLetter: 'VISA',
+    type: 'card',
+  },
+  {
+    id: 'cod',
+    name: 'Cash on Delivery',
+    subtitle: 'Pay when rider arrives at your doorstep',
+    brandColor: '#059669',
+    brandLetter: '💵',
+    type: 'cash',
+  },
 ];
 
 export default function CheckoutScreen() {
@@ -307,16 +342,15 @@ export default function CheckoutScreen() {
                   <View style={styles.paymentLeft}>
                     <View
                       style={[
-                        styles.paymentIconWrap,
-                        isSelected && styles.paymentIconWrapSelected,
+                        styles.paymentBrandBadge,
+                        { backgroundColor: method.brandColor },
                       ]}>
-                      <Feather
-                        name={method.icon as any}
-                        size={17}
-                        color={isSelected ? BrandColors.primary : BrandColors.heading}
-                      />
+                      <Text style={styles.paymentBrandText}>{method.brandLetter}</Text>
                     </View>
-                    <Text style={styles.paymentName}>{method.name}</Text>
+                    <View style={styles.paymentTextCol}>
+                      <Text style={styles.paymentName}>{method.name}</Text>
+                      <Text style={styles.paymentSubtitle}>{method.subtitle}</Text>
+                    </View>
                   </View>
 
                   <View
@@ -678,23 +712,34 @@ const styles = StyleSheet.create({
   paymentLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
+    flex: 1,
   },
-  paymentIconWrap: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: '#FFFFFF',
+  paymentBrandBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  paymentIconWrapSelected: {
-    backgroundColor: '#FFF2EB',
+  paymentBrandText: {
+    color: '#FFFFFF',
+    fontWeight: '900',
+    fontSize: 12,
+    letterSpacing: 0.5,
+  },
+  paymentTextCol: {
+    flex: 1,
   },
   paymentName: {
     fontSize: 13.5,
     fontWeight: '700',
     color: BrandColors.heading,
+  },
+  paymentSubtitle: {
+    fontSize: 11,
+    color: BrandColors.secondaryText,
+    marginTop: 1,
   },
   voucherInputRow: {
     flexDirection: 'row',

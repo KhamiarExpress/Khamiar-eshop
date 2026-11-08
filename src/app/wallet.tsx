@@ -179,6 +179,14 @@ export default function WalletScreen() {
 
           <Text style={styles.balanceAmount}>{formatTSh(balance)}</Text>
 
+          {/* Virtual Card Number & Chip Row */}
+          <View style={styles.cardChipRow}>
+            <View style={styles.cardChipGraphic}>
+              <View style={styles.cardChipLine} />
+            </View>
+            <Text style={styles.cardVirtualNumber}>•••• 8892 • AVEX WALLET</Text>
+          </View>
+
           <View style={styles.balanceSubRow}>
             <View style={styles.subItem}>
               <Text style={styles.subLabel}>Pending Cashback</Text>
@@ -551,6 +559,31 @@ const styles = StyleSheet.create({
     color: BrandColors.white,
     marginTop: 14,
     letterSpacing: -0.5,
+  },
+  cardChipRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 6,
+  },
+  cardChipGraphic: {
+    width: 22,
+    height: 16,
+    borderRadius: 3,
+    backgroundColor: '#D4AF37',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cardChipLine: {
+    width: 12,
+    height: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+  },
+  cardVirtualNumber: {
+    fontSize: 11,
+    color: '#8A8A93',
+    fontWeight: '700',
+    letterSpacing: 1.5,
   },
   balanceSubRow: {
     flexDirection: 'row',
