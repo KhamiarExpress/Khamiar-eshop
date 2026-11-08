@@ -26,12 +26,22 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [focusedField, setFocusedField] = useState<string | null>(null);
+  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const isPasswordValid = password.length > 0;
+  const isFormValid = isEmailValid && isPasswordValid;
+
   const handleLogin = () => {
+    setHasAttemptedSubmit(true);
+    if (!isFormValid) {
+      return;
+    }
+
     setIsLoading(true);
     setTimeout(() => {
-      login(email || 'jobby@avex.com', 'Jobby Miller');
+      login(email.trim(), 'Jobby Miller');
       setIsLoading(false);
       router.replace('/(tabs)');
     }, 800);
@@ -93,57 +103,78 @@ export default function LoginScreen() {
             {/* Form Fields: Soft Gray Product-Card-Style Pills */}
             <View style={styles.formContainer}>
               {/* Email Input */}
-              <View
-                style={[
-                  styles.inputWrapper,
-                  focusedField === 'email' && styles.inputWrapperFocused,
-                ]}>
-                <TextInput
-                  value={email}
-                  onChangeText={setEmail}
-                  placeholder="Email"
-                  placeholderTextColor="#9CA3AF"
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  onFocus={() => setFocusedField('email')}
-                  onBlur={() => setFocusedField(null)}
-                  style={styles.textInput}
-                />
-                <Feather
-                  name="mail"
-                  size={19}
-                  color={focusedField === 'email' ? BrandColors.primary : '#9CA3AF'}
-                  style={styles.inputRightIcon}
-                />
+              <View style={styles.fieldBlock}>
+                <View
+                  style={[
+                    styles.inputWrapper,
+                    focusedField === 'email' && styles.inputWrapperFocused,
+                    ((hasAttemptedSubmit && !isEmailValid) ||
+                      (email.length > 3 && !isEmailValid)) &&
+                      styles.inputWrapperError,
+                  ]}>
+                  <TextInput
+                    value={email}
+                    onChangeText={setEmail}
+                    placeholder="Email"
+                    placeholderTextColor="#9CA3AF"
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    onFocus={() => setFocusedField('email')}
+                    onBlur={() => setFocusedField(null)}
+                    style={styles.textInput}
+                  />
+                  <Feather
+                    name="mail"
+                    size={19}
+                    color={focusedField === 'email' ? BrandColors.primary : '#9CA3AF'}
+                    style={styles.inputRightIcon}
+                  />
+                </View>
+                {((hasAttemptedSubmit && !isEmailValid) ||
+                  (email.length > 3 && !isEmailValid)) && (
+                  <View style={styles.validationMessageRow}>
+                    <Feather name="alert-circle" size={13} color="#EF4444" />
+                    <Text style={styles.errorText}>Please enter a valid email address</Text>
+                  </View>
+                )}
               </View>
 
               {/* Password Input */}
-              <View
-                style={[
-                  styles.inputWrapper,
-                  focusedField === 'password' && styles.inputWrapperFocused,
-                ]}>
-                <TextInput
-                  value={password}
-                  onChangeText={setPassword}
-                  placeholder="Password"
-                  placeholderTextColor="#9CA3AF"
-                  secureTextEntry={!showPassword}
-                  onFocus={() => setFocusedField('password')}
-                  onBlur={() => setFocusedField(null)}
-                  style={styles.textInput}
-                />
-                <TouchableOpacity
-                  onPress={() => setShowPassword(!showPassword)}
-                  hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-                  activeOpacity={0.7}
-                  style={styles.inputRightIcon}>
-                  <Feather
-                    name={showPassword ? 'eye' : 'eye-off'}
-                    size={19}
-                    color={focusedField === 'password' ? BrandColors.primary : '#9CA3AF'}
+              <View style={styles.fieldBlock}>
+                <View
+                  style={[
+                    styles.inputWrapper,
+                    focusedField === 'password' && styles.inputWrapperFocused,
+                    hasAttemptedSubmit && !isPasswordValid && styles.inputWrapperError,
+                  ]}>
+                  <TextInput
+                    value={password}
+                    onChangeText={setPassword}
+                    placeholder="Password"
+                    placeholderTextColor="#9CA3AF"
+                    secureTextEntry={!showPassword}
+                    onFocus={() => setFocusedField('password')}
+                    onBlur={() => setFocusedField(null)}
+                    style={styles.textInput}
                   />
-                </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => setShowPassword(!showPassword)}
+                    hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                    activeOpacity={0.7}
+                    style={styles.inputRightIcon}>
+                    <Feather
+                      name={showPassword ? 'eye' : 'eye-off'}
+                      size={19}
+                      color={focusedField === 'password' ? BrandColors.primary : '#9CA3AF'}
+                    />
+                  </TouchableOpacity>
+                </View>
+                {hasAttemptedSubmit && !isPasswordValid && (
+                  <View style={styles.validationMessageRow}>
+                    <Feather name="alert-circle" size={13} color="#EF4444" />
+                    <Text style={styles.errorText}>Please enter your password</Text>
+                  </View>
+                )}
               </View>
 
               {/* Forgot Password Right Link (Orange) */}
@@ -156,7 +187,11 @@ export default function LoginScreen() {
 
               {/* Primary Action Button: SOLID ORANGE with WHITE TEXT */}
               <TouchableOpacity
-                style={[styles.orangeButton, isLoading && styles.orangeButtonDisabled]}
+                style={[
+                  styles.orangeButton,
+                  (isLoading || (hasAttemptedSubmit && !isFormValid)) &&
+                    styles.orangeButtonDisabled,
+                ]}
                 onPress={handleLogin}
                 activeOpacity={0.9}
                 disabled={isLoading}>
@@ -226,7 +261,6 @@ const styles = StyleSheet.create({
     flex: 1,
     zIndex: 10,
   },
-  /* Fluid Decorative Waves in soft peach/orange accent on clean white */
   topRightWaveOuter: {
     position: 'absolute',
     top: -60,
@@ -329,7 +363,9 @@ const styles = StyleSheet.create({
   formContainer: {
     gap: Spacing.medium,
   },
-  /* Input fields using the product-card light grey (#F6F6F8) */
+  fieldBlock: {
+    gap: 5,
+  },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -344,6 +380,10 @@ const styles = StyleSheet.create({
     borderColor: BrandColors.primary,
     backgroundColor: '#FFFFFF',
   },
+  inputWrapperError: {
+    borderColor: '#EF4444',
+    backgroundColor: '#FFF8F8',
+  },
   textInput: {
     flex: 1,
     fontSize: 15,
@@ -352,6 +392,18 @@ const styles = StyleSheet.create({
   },
   inputRightIcon: {
     paddingLeft: Spacing.small,
+  },
+  validationMessageRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingLeft: 12,
+    marginTop: 2,
+  },
+  errorText: {
+    fontSize: 12,
+    color: '#EF4444',
+    fontWeight: '600',
   },
   forgotPasswordContainer: {
     alignSelf: 'flex-end',
@@ -363,7 +415,6 @@ const styles = StyleSheet.create({
     color: BrandColors.primary,
     fontWeight: '700',
   },
-  /* Primary Action Button: Solid Orange with White Text */
   orangeButton: {
     backgroundColor: BrandColors.primary,
     height: 54,
@@ -434,7 +485,6 @@ const styles = StyleSheet.create({
     color: BrandColors.primary,
     textDecorationLine: 'underline',
   },
-  /* Loading Overlay */
   loadingOverlay: {
     position: 'absolute',
     top: 0,
