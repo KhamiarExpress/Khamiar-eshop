@@ -253,7 +253,7 @@ export default function SignUpScreen() {
                         isPasswordMismatch
                           ? '#EF4444'
                           : isPasswordMatch
-                          ? '#10B981'
+                          ? BrandColors.primary
                           : focusedField === 'retype'
                           ? BrandColors.primary
                           : '#9CA3AF'
@@ -271,7 +271,7 @@ export default function SignUpScreen() {
                 )}
                 {isPasswordMatch && (
                   <View style={styles.validationMessageRow}>
-                    <Feather name="check-circle" size={13} color="#10B981" />
+                    <Feather name="check-circle" size={13} color={BrandColors.primary} />
                     <Text style={styles.successText}>Passwords match correctly</Text>
                   </View>
                 )}
@@ -478,8 +478,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFF8F8',
   },
   inputWrapperSuccess: {
-    borderColor: '#10B981',
-    backgroundColor: '#F6FDF9',
+    borderColor: BrandColors.primary,
+    backgroundColor: '#FFF8F5',
   },
   textInput: {
     flex: 1,
@@ -505,8 +505,8 @@ const styles = StyleSheet.create({
   },
   successText: {
     fontSize: 12,
-    color: '#10B981',
-    fontWeight: '600',
+    color: BrandColors.primary,
+    fontWeight: '700',
   },
   /* Primary Action Button: Solid Orange with White Text */
   orangeButton: {
