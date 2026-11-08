@@ -86,11 +86,17 @@ export function PromoBanner({ onPress }: PromoBannerProps) {
               style={styles.shopNowButton}
               onPress={() => onPress?.(item)}
               activeOpacity={0.85}>
-              <Text style={styles.shopNowText}>{item.buttonText}</Text>
+              <Text
+                style={[
+                  styles.shopNowText,
+                  { color: item.buttonColor || BrandColors.heading },
+                ]}>
+                {item.buttonText}
+              </Text>
               <Feather
                 name="arrow-right"
                 size={13}
-                color={BrandColors.primary}
+                color={item.buttonColor || BrandColors.primary}
                 style={{ marginLeft: 4 }}
               />
             </TouchableOpacity>

@@ -46,6 +46,7 @@ export interface PromoBannerItem {
   tag: string;
   headline: string;
   buttonText: string;
+  buttonColor: string;
   image: string;
   gradient: [string, string];
   targetRoute?: string;
@@ -57,35 +58,39 @@ export const PROMO_BANNERS: PromoBannerItem[] = [
     tag: 'Special Offer',
     headline: 'Enjoy up to\n40% off in our\nspecial sale!',
     buttonText: 'Shop Now',
+    buttonColor: '#D81159',
     image: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=600&q=80',
-    gradient: ['#FF5500', '#FF7728'],
+    gradient: ['#FF2A6D', '#FF5E7E'],
     targetRoute: '/(tabs)/shop',
   },
   {
     id: 'promo-2',
-    tag: 'Avex Mega Deal',
+    tag: 'Tech Mega Deal',
     headline: 'Mega Discount!\nSave up to 65%\non electronics',
     buttonText: 'Grab Deals',
+    buttonColor: '#1E1B4B',
     image: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=600&q=80',
-    gradient: ['#E04700', '#FF5500'],
+    gradient: ['#0F172A', '#1E3A8A'],
     targetRoute: '/product/prod-sony',
   },
   {
     id: 'promo-3',
-    tag: 'Exclusive Voucher',
+    tag: 'Welcome Voucher',
     headline: 'Get TSh 10,000\noff your first\norder today!',
     buttonText: 'Claim Voucher',
+    buttonColor: '#064E3B',
     image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80',
-    gradient: ['#FF5500', '#FFA043'],
+    gradient: ['#065F46', '#0D9488'],
     targetRoute: '/(tabs)/shop',
   },
   {
     id: 'promo-4',
-    tag: 'Free Express Delivery',
+    tag: 'Weekend Special',
     headline: 'Free Shipping +\n50% OFF trending\nfashion styles!',
     buttonText: 'Explore Now',
+    buttonColor: '#581C87',
     image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=600&q=80',
-    gradient: ['#D64000', '#FF6600'],
+    gradient: ['#4C1D95', '#7C3AED'],
     targetRoute: '/(tabs)/shop',
   },
 ];
