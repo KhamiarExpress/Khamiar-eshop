@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BrandColors, BorderRadius, Spacing, Shadows } from '@/constants/theme';
 import { ONBOARDING_SLIDES, OnboardingSlide } from '@/data/mockData';
+import { setOnboardingCompleted } from '@/services/authStorage';
 
 const { width, height } = Dimensions.get('window');
 
@@ -25,10 +26,12 @@ export default function OnboardingScreen() {
   const isInteracting = useRef(false);
 
   const handleGetStarted = () => {
+    setOnboardingCompleted();
     router.push('/(auth)/signup');
   };
 
   const handleSkip = () => {
+    setOnboardingCompleted();
     router.replace('/(tabs)');
   };
 

@@ -3,6 +3,7 @@ import { User } from '@/context/ShopContext';
 
 const SESSION_KEY = '@avex_user_session';
 const ACCOUNTS_DB_KEY = '@avex_registered_accounts';
+const ONBOARDING_COMPLETED_KEY = '@avex_onboarding_completed';
 
 export interface StoredAccount {
   name: string;
@@ -10,6 +11,29 @@ export interface StoredAccount {
   password?: string;
   avatar: string;
   createdAt: string;
+}
+
+/**
+ * Check if the user has completed or dismissed the onboarding flow
+ */
+export async function hasCompletedOnboarding(): Promise<boolean> {
+  try {
+    const val = await AsyncStorage.getItem(ONBOARDING_COMPLETED_KEY);
+    return val === 'true';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Mark onboarding as completed so returning users don't see it again
+ */
+export async function setOnboardingCompleted(): Promise<void> {
+  try {
+    await AsyncStorage.setItem(ONBOARDING_COMPLETED_KEY, 'true');
+  } catch (error) {
+    console.error('Failed to set onboarding status:', error);
+  }
 }
 
 /**
@@ -92,8 +116,9 @@ export async function saveNewAccount(
       isLoggedIn: true,
     };
 
-    // Also persist active session
+    // Also persist active session indefinitely and mark onboarding done
     await saveSession(activeUser);
+    await setOnboardingCompleted();
 
     return activeUser;
   } catch (error) {
@@ -132,6 +157,7 @@ export async function authenticateAccount(
         isLoggedIn: true,
       };
       await saveSession(activeUser);
+      await setOnboardingCompleted();
       return activeUser;
     }
 
