@@ -16,6 +16,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import { BrandColors, BorderRadius, Spacing, Shadows } from '@/constants/theme';
 import { useShop } from '@/context/ShopContext';
+import { GoogleIcon } from '@/components/GoogleIcon';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -176,7 +177,9 @@ export default function LoginScreen() {
                 style={styles.googleButton}
                 onPress={handleLogin}
                 activeOpacity={0.88}>
-                <Ionicons name="logo-google" size={19} color="#EA4335" style={{ marginRight: 10 }} />
+                <View style={styles.googleIconWrapper}>
+                  <GoogleIcon size={19} />
+                </View>
                 <Text style={styles.googleButtonText}>Login With Google</Text>
               </TouchableOpacity>
             </View>
@@ -402,6 +405,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderColor: BrandColors.border,
+  },
+  googleIconWrapper: {
+    marginRight: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   googleButtonText: {
     fontSize: 14,
