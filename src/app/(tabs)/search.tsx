@@ -141,6 +141,8 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: BorderRadius.full,
     backgroundColor: BrandColors.lightGray,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   tagPillActive: {
     backgroundColor: BrandColors.primary,
@@ -149,6 +151,8 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     color: BrandColors.heading,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
   },
   tagTextActive: {
     color: BrandColors.white,

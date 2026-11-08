@@ -42,48 +42,50 @@ export default function ShopScreen() {
       </View>
 
       {/* Category Pills Slider */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.categoryScroll}>
-        <TouchableOpacity
-          style={[
-            styles.categoryChip,
-            selectedCategory === 'All' && styles.categoryChipActive,
-          ]}
-          onPress={() => setSelectedCategory('All')}
-          activeOpacity={0.8}>
-          <Text
+      <View style={styles.categoryScrollWrapper}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.categoryScroll}>
+          <TouchableOpacity
             style={[
-              styles.categoryChipText,
-              selectedCategory === 'All' && styles.categoryChipTextActive,
-            ]}>
-            All
-          </Text>
-        </TouchableOpacity>
-
-        {CATEGORIES.map((cat) => {
-          const isActive = selectedCategory.toLowerCase() === cat.name.toLowerCase();
-          return (
-            <TouchableOpacity
-              key={cat.id}
+              styles.categoryChip,
+              selectedCategory === 'All' && styles.categoryChipActive,
+            ]}
+            onPress={() => setSelectedCategory('All')}
+            activeOpacity={0.8}>
+            <Text
               style={[
-                styles.categoryChip,
-                isActive && styles.categoryChipActive,
-              ]}
-              onPress={() => setSelectedCategory(cat.name)}
-              activeOpacity={0.8}>
-              <Text
+                styles.categoryChipText,
+                selectedCategory === 'All' && styles.categoryChipTextActive,
+              ]}>
+              All
+            </Text>
+          </TouchableOpacity>
+
+          {CATEGORIES.map((cat) => {
+            const isActive = selectedCategory.toLowerCase() === cat.name.toLowerCase();
+            return (
+              <TouchableOpacity
+                key={cat.id}
                 style={[
-                  styles.categoryChipText,
-                  isActive && styles.categoryChipTextActive,
-                ]}>
-                {cat.name}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </ScrollView>
+                  styles.categoryChip,
+                  isActive && styles.categoryChipActive,
+                ]}
+                onPress={() => setSelectedCategory(cat.name)}
+                activeOpacity={0.8}>
+                <Text
+                  style={[
+                    styles.categoryChipText,
+                    isActive && styles.categoryChipTextActive,
+                  ]}>
+                  {cat.name}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      </View>
 
       {/* Products Grid */}
       <ScrollView
@@ -126,16 +128,22 @@ const styles = StyleSheet.create({
     color: BrandColors.secondaryText,
     marginTop: 2,
   },
+  categoryScrollWrapper: {
+    height: 48,
+    marginBottom: Spacing.small,
+  },
   categoryScroll: {
     paddingHorizontal: Spacing.regular,
     gap: 8,
-    paddingVertical: Spacing.small,
+    alignItems: 'center',
   },
   categoryChip: {
     paddingHorizontal: 16,
-    paddingVertical: 8,
+    height: 36,
     borderRadius: BorderRadius.full,
     backgroundColor: BrandColors.lightGray,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   categoryChipActive: {
     backgroundColor: BrandColors.primary,
@@ -144,6 +152,8 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
     color: BrandColors.heading,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
   },
   categoryChipTextActive: {
     color: BrandColors.white,
