@@ -64,16 +64,10 @@ export default function OrderSuccessScreen() {
   };
 
   const handleTrackOrder = () => {
-    Alert.alert(
-      'Tracking Initialized 📦',
-      `Order #${orderId} is currently being prepared at our Dar es Salaam fulfillment hub. You'll receive real-time SMS alerts at each step.`,
-      [
-        {
-          text: 'Back to Home',
-          onPress: () => router.replace('/(tabs)'),
-        },
-      ]
-    );
+    router.push({
+      pathname: '/orders/track',
+      params: { orderId },
+    });
   };
 
   return (

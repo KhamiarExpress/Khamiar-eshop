@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CartItem } from '@/context/ShopContext';
+import { PRODUCTS } from '@/data/mockData';
 
 export interface ShippingAddress {
   id: string;
@@ -50,6 +51,78 @@ export const INITIAL_ADDRESSES: ShippingAddress[] = [
   },
 ];
 
+export const INITIAL_ORDERS: PlacedOrder[] = [
+  {
+    id: 'AVX-893012',
+    date: 'Nov 8, 2026',
+    items: [
+      {
+        product: PRODUCTS[0],
+        size: 'Standard Fit',
+        color: '#1E293B',
+        quantity: 1,
+      },
+    ],
+    subtotal: 35592,
+    shippingFee: 0,
+    discount: 0,
+    total: 35592,
+    shippingAddress: INITIAL_ADDRESSES[0],
+    paymentMethod: 'M-Pesa (Vodacom)',
+    status: 'Processing',
+    trackingNumber: 'TZ-AVX-8930129',
+    estimatedDelivery: 'Nov 12, 2026',
+  },
+  {
+    id: 'AVX-762940',
+    date: 'Nov 4, 2026',
+    items: [
+      {
+        product: PRODUCTS[4],
+        size: '45mm',
+        color: '#FF5500',
+        quantity: 1,
+      },
+      {
+        product: PRODUCTS[2],
+        size: '8-in-1 Pro',
+        color: '#4B5563',
+        quantity: 1,
+      },
+    ],
+    subtotal: 78029,
+    shippingFee: 0,
+    discount: 10000,
+    total: 68029,
+    shippingAddress: INITIAL_ADDRESSES[0],
+    paymentMethod: 'Tigo Pesa',
+    status: 'Shipped',
+    trackingNumber: 'TZ-AVX-7629401',
+    estimatedDelivery: 'Nov 9, 2026',
+  },
+  {
+    id: 'AVX-619283',
+    date: 'Oct 28, 2026',
+    items: [
+      {
+        product: PRODUCTS[5],
+        size: 'US 10',
+        color: '#111827',
+        quantity: 1,
+      },
+    ],
+    subtotal: 45000,
+    shippingFee: 0,
+    discount: 0,
+    total: 45000,
+    shippingAddress: INITIAL_ADDRESSES[1],
+    paymentMethod: 'Credit / Debit Card',
+    status: 'Delivered',
+    trackingNumber: 'TZ-AVX-6192834',
+    estimatedDelivery: 'Nov 1, 2026',
+  },
+];
+
 export async function getSavedAddresses(): Promise<ShippingAddress[]> {
   try {
     const raw = await AsyncStorage.getItem(ADDRESSES_KEY);
@@ -74,10 +147,13 @@ export async function saveAddresses(addresses: ShippingAddress[]): Promise<void>
 export async function getSavedOrders(): Promise<PlacedOrder[]> {
   try {
     const raw = await AsyncStorage.getItem(ORDERS_KEY);
-    if (!raw) return [];
+    if (!raw) {
+      await AsyncStorage.setItem(ORDERS_KEY, JSON.stringify(INITIAL_ORDERS));
+      return INITIAL_ORDERS;
+    }
     return JSON.parse(raw);
   } catch {
-    return [];
+    return INITIAL_ORDERS;
   }
 }
 

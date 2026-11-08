@@ -62,6 +62,8 @@ interface ShopContextType {
     shippingFee: number;
     discount: number;
   }) => PlacedOrder;
+  cancelOrder: (orderId: string) => void;
+  getOrderById: (orderId: string) => PlacedOrder | undefined;
 }
 
 function generateOrderId(): string {
@@ -200,6 +202,18 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
     return newOrder;
   };
 
+  const cancelOrder = (orderId: string) => {
+    const next = orders.map((o) =>
+      o.id === orderId ? { ...o, status: 'Cancelled' as const } : o
+    );
+    setOrders(next);
+    saveOrders(next);
+  };
+
+  const getOrderById = (orderId: string) => {
+    return orders.find((o) => o.id === orderId);
+  };
+
   const login = async (email: string, password?: string) => {
     const authenticated = await authenticateAccount(email, password);
     setUser(authenticated);
@@ -306,6 +320,8 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
         deleteAddress,
         orders,
         placeOrder,
+        cancelOrder,
+        getOrderById,
       }}>
       {children}
     </ShopContext.Provider>

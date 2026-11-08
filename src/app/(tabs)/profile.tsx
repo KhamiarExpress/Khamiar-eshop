@@ -30,7 +30,7 @@ function getInitials(name?: string): string {
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { user, logout, updateAvatar } = useShop();
+  const { user, logout, updateAvatar, orders } = useShop();
   const [isPickerVisible, setIsPickerVisible] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
 
@@ -191,8 +191,17 @@ export default function ProfileScreen() {
         <ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}>
-          {/* Group 1: Wallet */}
+          {/* Group 1: My Orders & Wallet */}
           <View style={styles.cardGroup}>
+            <AccountRow
+              icon={<Feather name="package" size={18} color={BrandColors.primary} />}
+              label="My Orders"
+              badge={`${orders.length} ${orders.length === 1 ? 'Order' : 'Orders'}`}
+              badgeColor={BrandColors.primary}
+              iconBgColor="#FFF2EB"
+              onPress={() => router.push('/orders/index')}
+            />
+            <View style={styles.divider} />
             <AccountRow
               icon={<Ionicons name="wallet-outline" size={19} color="#1A1A1A" />}
               label="Wallet"

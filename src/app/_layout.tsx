@@ -34,6 +34,9 @@ export default function RootLayout() {
         <Stack.Screen name="address/index" />
         <Stack.Screen name="address/add" />
         <Stack.Screen name="order-success" />
+        <Stack.Screen name="orders/index" />
+        <Stack.Screen name="orders/[id]" />
+        <Stack.Screen name="orders/track" />
         <Stack.Screen
           name="cart"
           options={{
