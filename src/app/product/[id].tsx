@@ -170,7 +170,15 @@ export default function ProductDetailsScreen() {
         </View>
 
         {/* Avex Social Proof & Rating */}
-        <View style={styles.socialProofRow}>
+        <TouchableOpacity
+          style={styles.socialProofRow}
+          onPress={() =>
+            router.push({
+              pathname: '/reviews/[productId]',
+              params: { productId: product.id },
+            })
+          }
+          activeOpacity={0.75}>
           {product.soldCount && (
             <>
               <Text style={styles.soldCountText}>{product.soldCount}</Text>
@@ -182,7 +190,8 @@ export default function ProductDetailsScreen() {
             <Text style={styles.ratingScore}>{product.rating.toFixed(1)}</Text>
           </View>
           <Text style={styles.reviewsCountText}>({product.reviewsCount} reviews)</Text>
-        </View>
+          <Feather name="chevron-right" size={14} color={BrandColors.secondaryText} style={{ marginLeft: 2 }} />
+        </TouchableOpacity>
 
         {/* Pricing Banner with TSh & Discounts */}
         <View style={styles.priceBanner}>
@@ -299,6 +308,52 @@ export default function ProductDetailsScreen() {
             <Text style={styles.learnMoreText}>
               {isExpanded ? 'Show Less' : 'Learn More'}
             </Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Customer Reviews Teaser */}
+        <View style={styles.reviewsTeaserCard}>
+          <View style={styles.reviewsTeaserHeader}>
+            <View>
+              <Text style={styles.reviewsTeaserTitle}>Customer Reviews</Text>
+              <View style={styles.teaserStarsRow}>
+                {[1, 2, 3, 4, 5].map((s) => (
+                  <Ionicons
+                    key={s}
+                    name={s <= Math.round(product.rating) ? 'star' : 'star-outline'}
+                    size={14}
+                    color="#FFB800"
+                  />
+                ))}
+                <Text style={styles.teaserRatingText}>
+                  {product.rating.toFixed(1)} ({product.reviewsCount})
+                </Text>
+              </View>
+            </View>
+
+            <TouchableOpacity
+              onPress={() =>
+                router.push({
+                  pathname: '/reviews/[productId]',
+                  params: { productId: product.id },
+                })
+              }
+              activeOpacity={0.75}>
+              <Text style={styles.viewAllReviewsText}>View All ({product.reviewsCount})</Text>
+            </TouchableOpacity>
+          </View>
+
+          <TouchableOpacity
+            style={styles.writeReviewTeaserBtn}
+            onPress={() =>
+              router.push({
+                pathname: '/reviews/write',
+                params: { productId: product.id },
+              })
+            }
+            activeOpacity={0.8}>
+            <Feather name="edit-3" size={14} color={BrandColors.primary} />
+            <Text style={styles.writeReviewTeaserText}>Write a Review (+50 VIP pts)</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -718,5 +773,57 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '700',
     color: BrandColors.white,
+  },
+  reviewsTeaserCard: {
+    backgroundColor: BrandColors.cardGray,
+    borderRadius: BorderRadius.xl,
+    padding: Spacing.medium,
+    marginTop: Spacing.medium,
+    borderWidth: 1,
+    borderColor: '#ECECEC',
+  },
+  reviewsTeaserHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  reviewsTeaserTitle: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: BrandColors.heading,
+  },
+  teaserStarsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    marginTop: 3,
+  },
+  teaserRatingText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: BrandColors.heading,
+    marginLeft: 4,
+  },
+  viewAllReviewsText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: BrandColors.primary,
+  },
+  writeReviewTeaserBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: '#FFF2EB',
+    paddingVertical: 10,
+    borderRadius: BorderRadius.lg,
+    marginTop: Spacing.medium,
+    borderWidth: 1,
+    borderColor: '#FFD9C6',
+  },
+  writeReviewTeaserText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: BrandColors.primary,
   },
 });

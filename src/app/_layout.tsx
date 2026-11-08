@@ -41,6 +41,9 @@ export default function RootLayout() {
         <Stack.Screen name="wallet" />
         <Stack.Screen name="coupons" />
         <Stack.Screen name="membership" />
+        <Stack.Screen name="notifications" />
+        <Stack.Screen name="reviews/[productId]" />
+        <Stack.Screen name="reviews/write" />
         <Stack.Screen
           name="cart"
           options={{
