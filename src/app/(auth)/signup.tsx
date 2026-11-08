@@ -36,7 +36,6 @@ export default function SignUpScreen() {
   const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const isPasswordLengthValid = password.length >= 6;
   const isRetypeStarted = retypePassword.length > 0;
-  const isPasswordMatch = isRetypeStarted && password === retypePassword;
   const isPasswordMismatch = isRetypeStarted && password !== retypePassword;
 
   const isFormValid =
@@ -225,14 +224,13 @@ export default function SignUpScreen() {
                 )}
               </View>
 
-              {/* Retype Password - WITH REAL-TIME MATCH NOTIFICATION */}
+              {/* Retype Password - Warning only when details do not match */}
               <View style={styles.fieldBlock}>
                 <View
                   style={[
                     styles.inputWrapper,
                     focusedField === 'retype' && styles.inputWrapperFocused,
                     isPasswordMismatch && styles.inputWrapperError,
-                    isPasswordMatch && styles.inputWrapperSuccess,
                   ]}>
                   <TextInput
                     value={retypePassword}
@@ -255,8 +253,6 @@ export default function SignUpScreen() {
                       color={
                         isPasswordMismatch
                           ? '#EF4444'
-                          : isPasswordMatch
-                          ? BrandColors.primary
                           : focusedField === 'retype'
                           ? BrandColors.primary
                           : '#9CA3AF'
@@ -265,17 +261,11 @@ export default function SignUpScreen() {
                   </TouchableOpacity>
                 </View>
 
-                {/* Real-time notification while typing */}
+                {/* Warning message only when passwords do not match */}
                 {isPasswordMismatch && (
                   <View style={styles.validationMessageRow}>
                     <Feather name="alert-circle" size={13} color="#EF4444" />
-                    <Text style={styles.errorText}>Passwords do not match yet</Text>
-                  </View>
-                )}
-                {isPasswordMatch && (
-                  <View style={styles.validationMessageRow}>
-                    <Feather name="check-circle" size={13} color={BrandColors.primary} />
-                    <Text style={styles.successText}>Passwords match correctly</Text>
+                    <Text style={styles.errorText}>Passwords do not match</Text>
                   </View>
                 )}
               </View>
@@ -480,10 +470,6 @@ const styles = StyleSheet.create({
     borderColor: '#EF4444',
     backgroundColor: '#FFF8F8',
   },
-  inputWrapperSuccess: {
-    borderColor: BrandColors.primary,
-    backgroundColor: '#FFF8F5',
-  },
   textInput: {
     flex: 1,
     fontSize: 15,
@@ -505,11 +491,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#EF4444',
     fontWeight: '600',
-  },
-  successText: {
-    fontSize: 12,
-    color: BrandColors.primary,
-    fontWeight: '700',
   },
   /* Primary Action Button: Solid Orange with White Text */
   orangeButton: {
