@@ -55,7 +55,10 @@ export default function SignUpScreen() {
     setTimeout(() => {
       signup(name.trim(), email.trim());
       setIsLoading(false);
-      router.replace('/(tabs)');
+      router.replace({
+        pathname: '/(auth)/account-success',
+        params: { name: name.trim() },
+      });
     }, 800);
   };
 
