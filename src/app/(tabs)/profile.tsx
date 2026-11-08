@@ -30,7 +30,7 @@ function getInitials(name?: string): string {
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { user, logout, updateAvatar, orders } = useShop();
+  const { user, logout, updateAvatar, orders, wishlist } = useShop();
   const [isPickerVisible, setIsPickerVisible] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
 
@@ -191,7 +191,7 @@ export default function ProfileScreen() {
         <ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}>
-          {/* Group 1: My Orders & Wallet */}
+          {/* Group 1: My Orders, Wallet & Coupons */}
           <View style={styles.cardGroup}>
             <AccountRow
               icon={<Feather name="package" size={18} color={BrandColors.primary} />}
@@ -204,8 +204,18 @@ export default function ProfileScreen() {
             <View style={styles.divider} />
             <AccountRow
               icon={<Ionicons name="wallet-outline" size={19} color="#1A1A1A" />}
-              label="Wallet"
-              onPress={() => {}}
+              label="Avex Wallet"
+              badge="TSh 45,000"
+              badgeColor="#10B981"
+              onPress={() => router.push('/wallet')}
+            />
+            <View style={styles.divider} />
+            <AccountRow
+              icon={<Feather name="tag" size={18} color="#1A1A1A" />}
+              label="Coupons & Vouchers"
+              badge="3 Available"
+              badgeColor={BrandColors.primary}
+              onPress={() => router.push('/coupons')}
             />
           </View>
 
@@ -234,13 +244,13 @@ export default function ProfileScreen() {
             <AccountRow
               icon={<Feather name="check-square" size={18} color="#1A1A1A" />}
               label="Task Center"
-              onPress={() => {}}
+              onPress={() => router.push('/coupons')}
             />
             <View style={styles.divider} />
             <AccountRow
               icon={<Feather name="grid" size={18} color="#1A1A1A" />}
-              label="Activities"
-              onPress={() => {}}
+              label="Activities & Promos"
+              onPress={() => router.push('/coupons')}
             />
           </View>
 
@@ -253,17 +263,20 @@ export default function ProfileScreen() {
             />
             <View style={styles.divider} />
             <AccountRow
-              icon={<Feather name="shield" size={18} color="#1A1A1A" />}
-              label="Level"
-              badge={isLoggedIn ? 'Gold' : 'Guest'}
-              badgeColor={BrandColors.primary}
-              onPress={() => {}}
+              icon={<Feather name="shield" size={18} color="#FFB800" />}
+              label="VIP Membership"
+              badge={isLoggedIn ? 'Gold VIP' : 'Guest'}
+              badgeColor="#FFB800"
+              iconBgColor="rgba(255, 184, 0, 0.12)"
+              onPress={() => router.push('/membership')}
             />
             <View style={styles.divider} />
             <AccountRow
               icon={<Feather name="heart" size={18} color="#1A1A1A" />}
-              label="Favorites"
-              onPress={() => router.push('/(tabs)/shop')}
+              label="My Wishlist"
+              badge={`${wishlist.length} ${wishlist.length === 1 ? 'item' : 'items'}`}
+              badgeColor={BrandColors.primary}
+              onPress={() => router.push('/wishlist')}
             />
             <View style={styles.divider} />
             <AccountRow

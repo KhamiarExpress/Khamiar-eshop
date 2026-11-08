@@ -37,6 +37,10 @@ export default function RootLayout() {
         <Stack.Screen name="orders/index" />
         <Stack.Screen name="orders/[id]" />
         <Stack.Screen name="orders/track" />
+        <Stack.Screen name="wishlist" />
+        <Stack.Screen name="wallet" />
+        <Stack.Screen name="coupons" />
+        <Stack.Screen name="membership" />
         <Stack.Screen
           name="cart"
           options={{
