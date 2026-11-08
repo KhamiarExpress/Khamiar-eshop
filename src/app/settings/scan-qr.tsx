@@ -117,8 +117,10 @@ export default function ScanQrScreen() {
               <View style={styles.avatarWrap}>
                 <Ionicons name="person" size={28} color={BrandColors.white} />
               </View>
-              <Text style={styles.qrName}>{user?.name || 'Marie T Wiedman'}</Text>
-              <Text style={styles.qrUsername}>@avex_member</Text>
+              <Text style={styles.qrName}>{user?.name || 'Avex Member'}</Text>
+              <Text style={styles.qrUsername}>
+                @{user?.name ? user.name.toLowerCase().replace(/\s+/g, '_') : 'avex_user'}
+              </Text>
 
               {/* Simulated QR Grid */}
               <View style={styles.qrGrid}>

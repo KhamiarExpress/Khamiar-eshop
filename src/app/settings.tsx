@@ -57,9 +57,9 @@ export default function SettingsScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
 
-      {/* Dark Header matching the reference design (#121214) */}
+      {/* Header using product-card light grey (#F6F6F8) */}
       <SafeAreaView edges={['top']} style={styles.headerSafeArea}>
         <View style={styles.headerRow}>
           {/* Back Button */}
@@ -68,7 +68,7 @@ export default function SettingsScreen() {
             onPress={() => router.back()}
             activeOpacity={0.8}
             accessibilityLabel="Go back">
-            <Feather name="chevron-left" size={22} color={BrandColors.white} />
+            <Feather name="chevron-left" size={22} color="#1A1A1A" />
           </TouchableOpacity>
 
           {/* Screen Title */}
@@ -80,7 +80,7 @@ export default function SettingsScreen() {
             onPress={() => router.push('/settings/help-support')}
             activeOpacity={0.8}
             accessibilityLabel="Notifications">
-            <Ionicons name="notifications-outline" size={20} color={BrandColors.white} />
+            <Ionicons name="notifications-outline" size={20} color="#1A1A1A" />
             <View style={styles.notificationDot} />
           </TouchableOpacity>
         </View>
@@ -269,10 +269,10 @@ function SettingRow({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#121214',
+    backgroundColor: BrandColors.cardGray,
   },
   headerSafeArea: {
-    backgroundColor: '#121214',
+    backgroundColor: BrandColors.cardGray,
     paddingBottom: Spacing.medium,
   },
   headerRow: {
@@ -286,7 +286,9 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#1F1F24',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#ECECEC',
     justifyContent: 'center',
     alignItems: 'center',
     position: 'relative',
@@ -299,13 +301,13 @@ const styles = StyleSheet.create({
     height: 7,
     borderRadius: 3.5,
     backgroundColor: BrandColors.primary,
-    borderWidth: 1,
-    borderColor: '#121214',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
   },
   headerTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: BrandColors.white,
+    color: '#1A1A1A',
     letterSpacing: -0.2,
   },
   sheetContainer: {

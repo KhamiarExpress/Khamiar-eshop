@@ -1,5 +1,11 @@
-import React, { createContext, useContext, useState } from 'react';
-import { PRODUCTS, Product, USER_PROFILE } from '@/data/mockData';
+import React, { createContext, useContext, useState, useEffect } from 'react';
+import { PRODUCTS, Product } from '@/data/mockData';
+import {
+  getSavedSession,
+  saveNewAccount,
+  authenticateAccount,
+  clearSession,
+} from '@/services/authStorage';
 
 export interface CartItem {
   product: Product;
@@ -20,6 +26,7 @@ interface ShopContextType {
   wishlist: string[];
   cart: CartItem[];
   user: User | null;
+  isAuthLoading: boolean;
   toggleWishlist: (productId: string) => void;
   isWishlisted: (productId: string) => boolean;
   addToCart: (product: Product, size: string, color: string, quantity: number) => void;
@@ -27,9 +34,9 @@ interface ShopContextType {
   updateQuantity: (productId: string, size: string, color: string, delta: number) => void;
   cartCount: number;
   cartTotal: number;
-  login: (email: string, name?: string) => void;
-  signup: (name: string, email: string) => void;
-  logout: () => void;
+  login: (email: string, password?: string, name?: string) => Promise<User>;
+  signup: (name: string, email: string, password?: string) => Promise<User>;
+  logout: () => Promise<void>;
 }
 
 const ShopContext = createContext<ShopContextType | undefined>(undefined);
@@ -37,12 +44,25 @@ const ShopContext = createContext<ShopContextType | undefined>(undefined);
 export function ShopProvider({ children }: { children: React.ReactNode }) {
   const [products] = useState<Product[]>(PRODUCTS);
   const [wishlist, setWishlist] = useState<string[]>(['prod-3']);
-  const [user, setUser] = useState<User | null>({
-    name: USER_PROFILE.name,
-    email: 'jobby@avex.com',
-    avatar: USER_PROFILE.avatar,
-    isLoggedIn: true,
-  });
+  const [user, setUser] = useState<User | null>(null);
+  const [isAuthLoading, setIsAuthLoading] = useState(true);
+
+  // Load saved session on app mount from persistent storage
+  useEffect(() => {
+    async function hydrateSession() {
+      try {
+        const saved = await getSavedSession();
+        if (saved) {
+          setUser(saved);
+        }
+      } catch (err) {
+        console.error('Failed to hydrate session:', err);
+      } finally {
+        setIsAuthLoading(false);
+      }
+    }
+    hydrateSession();
+  }, []);
 
   const [cart, setCart] = useState<CartItem[]>([
     {
@@ -53,26 +73,21 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
     },
   ]);
 
-  const login = (email: string, name = 'Jobby') => {
-    setUser({
-      name,
-      email,
-      avatar: USER_PROFILE.avatar,
-      isLoggedIn: true,
-    });
+  const login = async (email: string, password?: string) => {
+    const authenticated = await authenticateAccount(email, password);
+    setUser(authenticated);
+    return authenticated;
   };
 
-  const signup = (name: string, email: string) => {
-    setUser({
-      name,
-      email,
-      avatar: USER_PROFILE.avatar,
-      isLoggedIn: true,
-    });
+  const signup = async (name: string, email: string, password?: string) => {
+    const newAccount = await saveNewAccount(name, email, password);
+    setUser(newAccount);
+    return newAccount;
   };
 
-  const logout = () => {
-    setUser((prev) => (prev ? { ...prev, isLoggedIn: false } : null));
+  const logout = async () => {
+    await clearSession();
+    setUser(null);
   };
 
   const toggleWishlist = (productId: string) => {
@@ -129,6 +144,7 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
         wishlist,
         cart,
         user,
+        isAuthLoading,
         toggleWishlist,
         isWishlisted,
         addToCart,

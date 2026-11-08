@@ -44,21 +44,24 @@ export default function SignUpScreen() {
     isPasswordLengthValid &&
     password === retypePassword;
 
-  const handleSignUp = () => {
+  const handleSignUp = async () => {
     setHasAttemptedSubmit(true);
     if (!isFormValid) {
       return;
     }
 
     setIsLoading(true);
-    setTimeout(() => {
-      signup(name.trim(), email.trim());
+    try {
+      await signup(name.trim(), email.trim(), password);
       setIsLoading(false);
       router.replace({
         pathname: '/(auth)/account-success',
         params: { name: name.trim() },
       });
-    }, 800);
+    } catch (err) {
+      setIsLoading(false);
+      console.error('Signup error:', err);
+    }
   };
 
   return (

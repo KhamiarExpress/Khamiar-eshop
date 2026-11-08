@@ -33,18 +33,21 @@ export default function LoginScreen() {
   const isPasswordValid = password.length > 0;
   const isFormValid = isEmailValid && isPasswordValid;
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     setHasAttemptedSubmit(true);
     if (!isFormValid) {
       return;
     }
 
     setIsLoading(true);
-    setTimeout(() => {
-      login(email.trim(), 'Jobby Miller');
+    try {
+      await login(email.trim(), password);
       setIsLoading(false);
       router.replace('/(tabs)');
-    }, 800);
+    } catch (err) {
+      setIsLoading(false);
+      console.error('Login error:', err);
+    }
   };
 
   return (

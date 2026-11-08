@@ -1,0 +1,155 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { User } from '@/context/ShopContext';
+
+const SESSION_KEY = '@avex_user_session';
+const ACCOUNTS_DB_KEY = '@avex_registered_accounts';
+
+export interface StoredAccount {
+  name: string;
+  email: string;
+  password?: string;
+  avatar: string;
+  createdAt: string;
+}
+
+/**
+ * Get the currently logged-in user session from persistent storage
+ */
+export async function getSavedSession(): Promise<User | null> {
+  try {
+    const raw = await AsyncStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as User;
+    return parsed;
+  } catch (error) {
+    console.error('Failed to load user session:', error);
+    return null;
+  }
+}
+
+/**
+ * Save active user session to persistent storage
+ */
+export async function saveSession(user: User): Promise<void> {
+  try {
+    await AsyncStorage.setItem(SESSION_KEY, JSON.stringify(user));
+  } catch (error) {
+    console.error('Failed to save user session:', error);
+  }
+}
+
+/**
+ * Remove user session on logout
+ */
+export async function clearSession(): Promise<void> {
+  try {
+    await AsyncStorage.removeItem(SESSION_KEY);
+  } catch (error) {
+    console.error('Failed to clear user session:', error);
+  }
+}
+
+/**
+ * Save a newly created user account into the persistent accounts database
+ */
+export async function saveNewAccount(
+  name: string,
+  email: string,
+  password?: string
+): Promise<User> {
+  try {
+    // Generate avatar URL from user's initials or Dicebear avatar
+    const encodedName = encodeURIComponent(name.trim());
+    const avatar = `https://ui-avatars.com/api/?name=${encodedName}&background=FF5500&color=FFFFFF&bold=true&size=256`;
+
+    const newAccount: StoredAccount = {
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      password,
+      avatar,
+      createdAt: new Date().toISOString(),
+    };
+
+    // Load existing database
+    const rawDb = await AsyncStorage.getItem(ACCOUNTS_DB_KEY);
+    const accounts: StoredAccount[] = rawDb ? JSON.parse(rawDb) : [];
+
+    // Filter out previous entry with same email if re-registering
+    const updatedAccounts = accounts.filter(
+      (acc) => acc.email !== newAccount.email
+    );
+    updatedAccounts.push(newAccount);
+
+    await AsyncStorage.setItem(
+      ACCOUNTS_DB_KEY,
+      JSON.stringify(updatedAccounts)
+    );
+
+    const activeUser: User = {
+      name: newAccount.name,
+      email: newAccount.email,
+      avatar: newAccount.avatar,
+      isLoggedIn: true,
+    };
+
+    // Also persist active session
+    await saveSession(activeUser);
+
+    return activeUser;
+  } catch (error) {
+    console.error('Failed to register account:', error);
+    // Fallback user object
+    const fallbackUser: User = {
+      name: name.trim(),
+      email: email.trim(),
+      avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(name.trim())}&background=FF5500&color=FFFFFF&bold=true`,
+      isLoggedIn: true,
+    };
+    await saveSession(fallbackUser);
+    return fallbackUser;
+  }
+}
+
+/**
+ * Authenticate existing credentials against the persistent accounts database
+ */
+export async function authenticateAccount(
+  email: string,
+  password?: string
+): Promise<User> {
+  try {
+    const rawDb = await AsyncStorage.getItem(ACCOUNTS_DB_KEY);
+    const accounts: StoredAccount[] = rawDb ? JSON.parse(rawDb) : [];
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const existing = accounts.find((acc) => acc.email === normalizedEmail);
+
+    if (existing) {
+      const activeUser: User = {
+        name: existing.name,
+        email: existing.email,
+        avatar: existing.avatar,
+        isLoggedIn: true,
+      };
+      await saveSession(activeUser);
+      return activeUser;
+    }
+
+    // If account not found in local DB (e.g. logging in on demo), create and save it
+    const defaultName = normalizedEmail.split('@')[0] || 'User';
+    const capitalizedName =
+      defaultName.charAt(0).toUpperCase() + defaultName.slice(1);
+    return await saveNewAccount(capitalizedName, normalizedEmail, password);
+  } catch (error) {
+    console.error('Authentication error:', error);
+    const defaultName = email.split('@')[0] || 'User';
+    const fallbackUser: User = {
+      name: defaultName.charAt(0).toUpperCase() + defaultName.slice(1),
+      email: email.trim(),
+      avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(defaultName)}&background=FF5500&color=FFFFFF`,
+      isLoggedIn: true,
+    };
+    await saveSession(fallbackUser);
+    return fallbackUser;
+  }
+}

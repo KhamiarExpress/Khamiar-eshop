@@ -92,7 +92,7 @@ export default function AccountManagementScreen() {
             <TouchableOpacity style={styles.row} activeOpacity={0.7}>
               <View>
                 <Text style={styles.rowLabel}>Email</Text>
-                <Text style={styles.rowSubLabel}>{user?.email || 'Marie@gmail.com'}</Text>
+                <Text style={styles.rowSubLabel}>{user?.email || 'Not signed in'}</Text>
               </View>
               <View style={styles.rowRight}>
                 <View style={styles.verifiedTag}>

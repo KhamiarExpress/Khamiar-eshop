@@ -12,24 +12,25 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Feather, Ionicons } from '@expo/vector-icons';
-import { BrandColors, Spacing } from '@/constants/theme';
-import { USER_PROFILE } from '@/data/mockData';
+import { BrandColors, Spacing, Shadows } from '@/constants/theme';
 import { useShop } from '@/context/ShopContext';
 
 export default function ProfileScreen() {
   const router = useRouter();
   const { user, logout } = useShop();
 
-  const handleLogout = () => {
-    logout();
-    router.push('/(auth)/login');
+  const handleLogout = async () => {
+    await logout();
+    router.replace('/(auth)/login');
   };
+
+  const isLoggedIn = !!user && !!user.isLoggedIn;
 
   return (
     <View style={styles.container}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
 
-      {/* Dark Header matching the reference design (#121214) */}
+      {/* Header using product-card light grey (#F6F6F8) */}
       <SafeAreaView edges={['top']} style={styles.headerSafeArea}>
         {/* Navigation Bar */}
         <View style={styles.headerRow}>
@@ -37,39 +38,65 @@ export default function ProfileScreen() {
             style={styles.headerCircleBtn}
             onPress={() => router.replace('/(tabs)')}
             activeOpacity={0.8}
-            accessibilityLabel="Go back">
-            <Feather name="chevron-left" size={22} color={BrandColors.white} />
+            accessibilityLabel="Go to Home">
+            <Feather name="chevron-left" size={22} color="#1A1A1A" />
           </TouchableOpacity>
 
           <Text style={styles.headerTitle}>Account</Text>
 
           <TouchableOpacity
             style={styles.headerCircleBtn}
+            onPress={() => router.push('/settings/help-support')}
             activeOpacity={0.8}
             accessibilityLabel="Notifications">
-            <Ionicons name="notifications-outline" size={20} color={BrandColors.white} />
+            <Ionicons name="notifications-outline" size={20} color="#1A1A1A" />
             <View style={styles.notificationDot} />
           </TouchableOpacity>
         </View>
 
-        {/* User Avatar, Name & Email */}
+        {/* User Profile Info (Real credentials from backend storage) */}
         <View style={styles.avatarSection}>
-          <View style={styles.avatarWrapper}>
-            <Image
-              source={{ uri: user?.avatar || USER_PROFILE.avatar }}
-              style={styles.avatar}
-            />
-            {/* Camera badge badge icon overlapping bottom-right of avatar */}
-            <TouchableOpacity
-              style={styles.cameraBadge}
-              activeOpacity={0.85}
-              accessibilityLabel="Change photo">
-              <Feather name="camera" size={13} color={BrandColors.white} />
-            </TouchableOpacity>
-          </View>
+          <TouchableOpacity
+            style={styles.avatarWrapper}
+            onPress={() => {
+              if (!isLoggedIn) router.push('/(auth)/login');
+            }}
+            activeOpacity={0.85}>
+            {user?.avatar ? (
+              <Image source={{ uri: user.avatar }} style={styles.avatar} />
+            ) : (
+              <View style={styles.avatarPlaceholder}>
+                <Ionicons name="person" size={36} color={BrandColors.primary} />
+              </View>
+            )}
 
-          <Text style={styles.userName}>{user?.name || 'Marie T Wiedman'}</Text>
-          <Text style={styles.userEmail}>{user?.email || 'Marie@gmail.com'}</Text>
+            {/* Camera badge in Avex Orange */}
+            <View style={styles.cameraBadge}>
+              <Feather name="camera" size={13} color={BrandColors.white} />
+            </View>
+          </TouchableOpacity>
+
+          {isLoggedIn ? (
+            <>
+              <Text style={styles.userName}>{user.name}</Text>
+              <Text style={styles.userEmail}>{user.email}</Text>
+              <View style={styles.memberTag}>
+                <Ionicons name="sparkles" size={12} color={BrandColors.primary} />
+                <Text style={styles.memberTagText}>Gold Member</Text>
+              </View>
+            </>
+          ) : (
+            <>
+              <Text style={styles.userName}>Welcome to Avex</Text>
+              <Text style={styles.userEmail}>Sign in to view your real account & orders</Text>
+              <TouchableOpacity
+                style={styles.signInButton}
+                onPress={() => router.push('/(auth)/login')}
+                activeOpacity={0.88}>
+                <Text style={styles.signInButtonText}>Sign In / Register →</Text>
+              </TouchableOpacity>
+            </>
+          )}
         </View>
       </SafeAreaView>
 
@@ -125,7 +152,7 @@ export default function ProfileScreen() {
             <AccountRow
               icon={<Feather name="shield" size={18} color="#1A1A1A" />}
               label="Level"
-              badge="Gold"
+              badge={isLoggedIn ? 'Gold' : 'Guest'}
               badgeColor={BrandColors.primary}
               onPress={() => {}}
             />
@@ -143,15 +170,25 @@ export default function ProfileScreen() {
             />
           </View>
 
-          {/* Group 4: Logout Action */}
+          {/* Group 4: Logout or Sign In */}
           <View style={styles.cardGroup}>
-            <AccountRow
-              icon={<Feather name="log-out" size={18} color="#EF4444" />}
-              label="Logout"
-              labelColor="#EF4444"
-              iconBgColor="#FEE2E2"
-              onPress={handleLogout}
-            />
+            {isLoggedIn ? (
+              <AccountRow
+                icon={<Feather name="log-out" size={18} color="#EF4444" />}
+                label="Logout"
+                labelColor="#EF4444"
+                iconBgColor="#FEE2E2"
+                onPress={handleLogout}
+              />
+            ) : (
+              <AccountRow
+                icon={<Feather name="log-in" size={18} color={BrandColors.primary} />}
+                label="Sign In"
+                labelColor={BrandColors.primary}
+                iconBgColor="#FFF2EB"
+                onPress={() => router.push('/(auth)/login')}
+              />
+            )}
           </View>
         </ScrollView>
       </View>
@@ -203,10 +240,10 @@ function AccountRow({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#121214',
+    backgroundColor: BrandColors.cardGray,
   },
   headerSafeArea: {
-    backgroundColor: '#121214',
+    backgroundColor: BrandColors.cardGray,
     paddingBottom: Spacing.large,
   },
   headerRow: {
@@ -220,10 +257,13 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#1F1F24',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#ECECEC',
     justifyContent: 'center',
     alignItems: 'center',
     position: 'relative',
+    ...Shadows.soft,
   },
   notificationDot: {
     position: 'absolute',
@@ -233,13 +273,13 @@ const styles = StyleSheet.create({
     height: 7,
     borderRadius: 3.5,
     backgroundColor: BrandColors.primary,
-    borderWidth: 1,
-    borderColor: '#121214',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
   },
   headerTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: BrandColors.white,
+    color: '#1A1A1A',
     letterSpacing: -0.2,
   },
   avatarSection: {
@@ -251,37 +291,75 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.small,
   },
   avatar: {
-    width: 82,
-    height: 82,
-    borderRadius: 41,
-    borderWidth: 2,
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    borderWidth: 3,
     borderColor: '#FFFFFF',
-    backgroundColor: '#2A2A30',
+    backgroundColor: '#ECECEC',
+  },
+  avatarPlaceholder: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    borderWidth: 3,
+    borderColor: '#FFFFFF',
+    backgroundColor: '#FFF2EB',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   cameraBadge: {
     position: 'absolute',
-    bottom: -2,
-    right: -2,
+    bottom: 0,
+    right: 0,
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: '#1F1F24',
+    backgroundColor: BrandColors.primary,
     borderWidth: 2,
-    borderColor: '#121214',
+    borderColor: '#FFFFFF',
     justifyContent: 'center',
     alignItems: 'center',
+    ...Shadows.soft,
   },
   userName: {
     fontSize: 20,
     fontWeight: '800',
-    color: BrandColors.white,
+    color: '#1A1A1A',
     letterSpacing: -0.3,
   },
   userEmail: {
     fontSize: 13,
-    color: '#9CA3AF',
+    color: '#767676',
     marginTop: 3,
     fontWeight: '500',
+  },
+  memberTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#FFF2EB',
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 12,
+    marginTop: 6,
+  },
+  memberTagText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: BrandColors.primary,
+  },
+  signInButton: {
+    backgroundColor: BrandColors.primary,
+    paddingHorizontal: 18,
+    paddingVertical: 8,
+    borderRadius: 20,
+    marginTop: 8,
+  },
+  signInButtonText: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: BrandColors.white,
   },
   sheetContainer: {
     flex: 1,
