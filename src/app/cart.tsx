@@ -138,7 +138,7 @@ export default function CartScreen() {
               </View>
 
               <View style={styles.summaryRow}>
-                <Text style={styles.summaryLabel}>Shipping (AliExpress Standard)</Text>
+                <Text style={styles.summaryLabel}>Shipping (Avex Express)</Text>
                 <Text style={[styles.summaryValue, { color: BrandColors.success }]}>
                   Free
                 </Text>

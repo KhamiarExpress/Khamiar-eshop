@@ -1,6 +1,6 @@
 # Avex 🛍️
 
-A modern, high-end e-commerce mobile application inspired by AliExpress, built with **React Native**, **Expo SDK 58**, **Expo Router**, and **TypeScript**.
+A modern, high-end e-commerce mobile application built with **React Native**, **Expo SDK 58**, **Expo Router**, and **TypeScript**.
 
 ---
 

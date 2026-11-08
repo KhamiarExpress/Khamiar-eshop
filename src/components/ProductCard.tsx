@@ -25,7 +25,7 @@ export function ProductCard({
       style={styles.card}
       onPress={() => onPress(product)}
       activeOpacity={0.9}>
-      {/* Product Image Container - Compact AliExpress style */}
+      {/* Product Image Container */}
       <View style={styles.imageContainer}>
         <Image
           source={{ uri: product.image }}

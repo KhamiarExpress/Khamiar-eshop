@@ -157,7 +157,7 @@ export default function ProductDetailsScreen() {
           </View>
         </View>
 
-        {/* AliExpress Social Proof & Rating */}
+        {/* Avex Social Proof & Rating */}
         <View style={styles.socialProofRow}>
           {product.soldCount && (
             <>
