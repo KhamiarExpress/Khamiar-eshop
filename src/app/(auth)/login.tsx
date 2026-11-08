@@ -46,7 +46,7 @@ export default function LoginScreen() {
       <View style={styles.topRightWaveInner} />
       <View style={styles.bottomLeftWave} />
 
-      <SafeAreaView edges={['top', 'bottom']} style={styles.safeContainer}>
+      <SafeAreaView edges={['top']} style={styles.safeContainer}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={{ flex: 1 }}>
@@ -77,6 +77,8 @@ export default function LoginScreen() {
 
           <ScrollView
             showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
             contentContainerStyle={styles.scrollContent}>
             {/* Welcoming Headline */}
             <View style={styles.headlineContainer}>
@@ -304,19 +306,19 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: Spacing.extraLarge,
-    paddingTop: Spacing.large,
-    paddingBottom: Spacing.extraLarge,
+    paddingTop: Spacing.medium,
+    paddingBottom: Platform.select({ ios: 40, android: 80 }),
     flexGrow: 1,
-    justifyContent: 'center',
   },
   headlineContainer: {
-    marginBottom: Spacing.extraLarge,
+    marginTop: Spacing.small,
+    marginBottom: Spacing.large,
   },
   title: {
-    fontSize: 34,
+    fontSize: 32,
     fontWeight: '800',
     color: BrandColors.heading,
-    lineHeight: 42,
+    lineHeight: 40,
     letterSpacing: -0.5,
   },
   subtitle: {
@@ -336,12 +338,11 @@ const styles = StyleSheet.create({
     height: 54,
     paddingHorizontal: Spacing.regular,
     borderWidth: 1.5,
-    borderColor: 'transparent',
+    borderColor: '#ECECEC',
   },
   inputWrapperFocused: {
     borderColor: BrandColors.primary,
     backgroundColor: '#FFFFFF',
-    ...Shadows.soft,
   },
   textInput: {
     flex: 1,
