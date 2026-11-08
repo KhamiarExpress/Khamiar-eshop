@@ -30,6 +30,8 @@ export default function ProductDetailsScreen() {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
 
+  const selectedColorObj = product.colors.find((c) => c.value === selectedColor);
+
   const handleShare = async () => {
     try {
       await Share.share({
@@ -143,12 +145,20 @@ export default function ProductDetailsScreen() {
           </View>
         </View>
 
-        {/* Select Size and Select Color Section */}
-        <View style={styles.optionsContainer}>
+        {/* Select Size and Select Color Sections - Separated to avoid overlap on mobile */}
+        <View style={styles.optionsSection}>
           {/* Size Options */}
-          <View style={styles.sizeColumn}>
-            <Text style={styles.optionLabel}>Select Size</Text>
-            <View style={styles.sizesRow}>
+          <View style={styles.optionBlock}>
+            <View style={styles.optionHeaderRow}>
+              <Text style={styles.optionLabel}>Select Size</Text>
+              {selectedSize ? (
+                <Text style={styles.selectedOptionText}>• {selectedSize}</Text>
+              ) : null}
+            </View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.sizesRow}>
               {product.sizes.map((size) => {
                 const isSelected = selectedSize === size;
                 return (
@@ -170,12 +180,17 @@ export default function ProductDetailsScreen() {
                   </TouchableOpacity>
                 );
               })}
-            </View>
+            </ScrollView>
           </View>
 
           {/* Color Options */}
-          <View style={styles.colorColumn}>
-            <Text style={styles.optionLabel}>Select Color</Text>
+          <View style={styles.optionBlock}>
+            <View style={styles.optionHeaderRow}>
+              <Text style={styles.optionLabel}>Select Color</Text>
+              {selectedColorObj ? (
+                <Text style={styles.selectedOptionText}>• {selectedColorObj.name}</Text>
+              ) : null}
+            </View>
             <View style={styles.colorsRow}>
               {product.colors.map((colorObj) => {
                 const isSelected = selectedColor === colorObj.value;
@@ -373,36 +388,40 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: BrandColors.heading,
   },
-  optionsContainer: {
+  optionsSection: {
+    marginVertical: Spacing.medium,
+    gap: Spacing.regular,
+  },
+  optionBlock: {
+    gap: 8,
+  },
+  optionHeaderRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginVertical: Spacing.small,
-  },
-  sizeColumn: {
-    flex: 1.1,
-  },
-  colorColumn: {
-    flex: 0.9,
-    alignItems: 'flex-start',
-    paddingLeft: Spacing.medium,
+    alignItems: 'center',
+    gap: 8,
   },
   optionLabel: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '800',
     color: BrandColors.heading,
-    marginBottom: Spacing.small,
+  },
+  selectedOptionText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: BrandColors.primary,
   },
   sizesRow: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 10,
+    paddingVertical: 2,
   },
   sizeChip: {
-    minWidth: 38,
-    height: 38,
+    minWidth: 46,
+    height: 40,
     borderRadius: BorderRadius.md,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 10,
+    paddingHorizontal: 14,
   },
   sizeChipActive: {
     backgroundColor: BrandColors.primary,
@@ -423,15 +442,16 @@ const styles = StyleSheet.create({
   colorsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
+    paddingVertical: 2,
   },
   colorSwatchRing: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 2,
+    borderWidth: 2.5,
     borderColor: 'transparent',
   },
   colorSwatchRingActive: {
