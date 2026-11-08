@@ -25,7 +25,7 @@ export function ProductCard({
       style={styles.card}
       onPress={() => onPress(product)}
       activeOpacity={0.9}>
-      {/* Product Image Container */}
+      {/* Product Image Container - Compact AliExpress style */}
       <View style={styles.imageContainer}>
         <Image
           source={{ uri: product.image }}
@@ -47,23 +47,23 @@ export function ProductCard({
           activeOpacity={0.7}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
           {isFavorite ? (
-            <Ionicons name="heart" size={17} color={BrandColors.primary} />
+            <Ionicons name="heart" size={14} color={BrandColors.primary} />
           ) : (
-            <Feather name="heart" size={16} color="#4B5563" />
+            <Feather name="heart" size={13} color="#4B5563" />
           )}
         </TouchableOpacity>
       </View>
 
-      {/* Product Information */}
+      {/* Product Information - Compact vertical footprint */}
       <View style={styles.contentContainer}>
-        {/* Title with Choice Badge */}
+        {/* Title with Choice Badge - 1 clean line */}
         <View style={styles.titleRow}>
           {isChoice && (
             <View style={styles.choiceBadge}>
               <Text style={styles.choiceBadgeText}>Choice</Text>
             </View>
           )}
-          <Text style={styles.title} numberOfLines={2}>
+          <Text style={styles.title} numberOfLines={1}>
             {product.name}
           </Text>
         </View>
@@ -76,13 +76,13 @@ export function ProductCard({
               <Text style={styles.dividerDot}>|</Text>
             </>
           )}
-          <Ionicons name="star" size={11} color="#FFB800" style={styles.starIcon} />
+          <Ionicons name="star" size={10} color="#FFB800" style={styles.starIcon} />
           <Text style={styles.ratingText}>{product.rating.toFixed(1)}</Text>
           <Text style={styles.reviewCountText}>({product.reviewsCount})</Text>
         </View>
 
         {/* Voucher / Discount Tag */}
-        {product.voucherText && (
+        {product.voucherText ? (
           <View style={styles.voucherContainer}>
             <View
               style={[
@@ -94,7 +94,7 @@ export function ProductCard({
               {product.voucherText.includes('Sale -') && (
                 <Feather
                   name="arrow-down"
-                  size={10}
+                  size={9}
                   color="#E11D48"
                   style={{ marginRight: 2 }}
                 />
@@ -114,29 +114,20 @@ export function ProductCard({
               </Text>
             </View>
           </View>
-        )}
+        ) : null}
 
-        {/* Price Row */}
+        {/* Price Row (TSh Amount & optional inline original price) */}
         <View style={styles.priceRow}>
           <Text style={styles.currencyPrefix}>TSh</Text>
           <Text style={styles.priceAmount}>
             {Math.round(product.price).toLocaleString('en-US')}
           </Text>
-        </View>
-
-        {/* Original Price & Discount Percent Strikethrough */}
-        {product.originalPrice && (
-          <View style={styles.originalPriceRow}>
+          {product.originalPrice ? (
             <Text style={styles.originalPrice}>
               {formatTSh(product.originalPrice)}
             </Text>
-            {product.discountPercent && (
-              <Text style={styles.discountPercentBadge}>
-                -{product.discountPercent}%
-              </Text>
-            )}
-          </View>
-        )}
+          ) : null}
+        </View>
       </View>
     </TouchableOpacity>
   );
@@ -146,7 +137,7 @@ const styles = StyleSheet.create({
   card: {
     flex: 1,
     backgroundColor: BrandColors.white,
-    borderRadius: 14,
+    borderRadius: 12,
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: '#ECECEF',
@@ -154,7 +145,7 @@ const styles = StyleSheet.create({
   },
   imageContainer: {
     width: '100%',
-    height: 145,
+    height: 120,
     backgroundColor: '#F5F5F7',
     position: 'relative',
   },
@@ -168,102 +159,97 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     backgroundColor: '#FF2442',
-    paddingVertical: 3,
+    paddingVertical: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
   saleRibbonText: {
     color: '#FFFFFF',
-    fontSize: 11,
+    fontSize: 9.5,
     fontWeight: '800',
-    letterSpacing: 0.5,
+    letterSpacing: 0.3,
   },
   favoriteButton: {
     position: 'absolute',
-    top: 8,
-    right: 8,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    top: 6,
+    right: 6,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.12,
+    shadowOpacity: 0.1,
     shadowRadius: 2,
     elevation: 2,
   },
   contentContainer: {
-    padding: 10,
-    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 7,
+    gap: 3,
   },
   titleRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 5,
-    minHeight: 34,
+    alignItems: 'center',
+    gap: 4,
   },
   choiceBadge: {
     backgroundColor: '#FFD700',
-    paddingHorizontal: 5,
-    paddingVertical: 2,
-    borderRadius: 4,
-    alignSelf: 'flex-start',
-    marginTop: 1,
+    paddingHorizontal: 4,
+    paddingVertical: 1,
+    borderRadius: 3,
   },
   choiceBadgeText: {
     color: '#111827',
-    fontSize: 10,
+    fontSize: 9,
     fontWeight: '800',
     textTransform: 'uppercase',
   },
   title: {
     flex: 1,
-    fontSize: 12.5,
+    fontSize: 12,
     fontWeight: '600',
     color: BrandColors.heading,
-    lineHeight: 17,
   },
   socialProofRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 2,
   },
   soldCountText: {
-    fontSize: 11,
+    fontSize: 10,
     color: '#6B7280',
     fontWeight: '500',
   },
   dividerDot: {
-    fontSize: 10,
+    fontSize: 9,
     color: '#D1D5DB',
-    marginHorizontal: 4,
+    marginHorizontal: 3,
   },
   starIcon: {
     marginRight: 2,
   },
   ratingText: {
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '700',
     color: '#1F2937',
   },
   reviewCountText: {
-    fontSize: 10.5,
+    fontSize: 9.5,
     color: '#9CA3AF',
     marginLeft: 2,
   },
   voucherContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 2,
   },
   voucherTag: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 5,
-    paddingVertical: 2,
-    borderRadius: 4,
+    paddingHorizontal: 4,
+    paddingVertical: 1.5,
+    borderRadius: 3,
   },
   voucherTagDiscount: {
     backgroundColor: '#FFF1F2',
@@ -276,13 +262,13 @@ const styles = StyleSheet.create({
     borderColor: '#FDA4AF',
   },
   percentBadge: {
-    fontSize: 9.5,
+    fontSize: 8.5,
     fontWeight: '800',
     color: '#E11D48',
-    marginRight: 3,
+    marginRight: 2,
   },
   voucherText: {
-    fontSize: 10,
+    fontSize: 9.5,
     fontWeight: '700',
   },
   voucherTextDiscount: {
@@ -294,33 +280,24 @@ const styles = StyleSheet.create({
   priceRow: {
     flexDirection: 'row',
     alignItems: 'baseline',
-    marginTop: 3,
+    flexWrap: 'wrap',
+    gap: 3,
+    marginTop: 1,
   },
   currencyPrefix: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '800',
     color: BrandColors.heading,
-    marginRight: 2,
   },
   priceAmount: {
-    fontSize: 16,
+    fontSize: 14.5,
     fontWeight: '800',
     color: BrandColors.heading,
   },
-  originalPriceRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: -2,
-  },
   originalPrice: {
-    fontSize: 11,
+    fontSize: 9.5,
     color: '#9CA3AF',
     textDecorationLine: 'line-through',
-  },
-  discountPercentBadge: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#EF4444',
+    marginLeft: 2,
   },
 });
