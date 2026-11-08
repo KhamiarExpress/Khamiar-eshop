@@ -26,12 +26,11 @@ export default function SignUpScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
-  const [focusedField, setFocusedField] = useState<string | null>(null);
 
   const handleSignUp = () => {
     setIsLoading(true);
     setTimeout(() => {
-      signup(name || 'Jobby', email || 'jobby@avex.com');
+      signup(name || 'Johan Orindo', email || 'joedoe75@gmail.com');
       setIsLoading(false);
       router.replace('/(tabs)');
     }, 650);
@@ -42,195 +41,161 @@ export default function SignUpScreen() {
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}>
-        {/* Top Navigation */}
-        <View style={styles.topBar}>
+        {/* Top Header: Circular Back Button & Brand Name */}
+        <View style={styles.topHeader}>
           <TouchableOpacity
             style={styles.backButton}
             onPress={() => router.back()}
             activeOpacity={0.8}
             accessibilityLabel="Go back">
-            <Feather name="arrow-left" size={20} color={BrandColors.heading} />
+            <Feather name="chevron-left" size={24} color={BrandColors.heading} />
           </TouchableOpacity>
+
+          <Text style={styles.brandTitle}>Avex</Text>
+
+          <View style={styles.headerRightPlaceholder} />
         </View>
 
         <ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}>
-          {/* Brand Header */}
-          <View style={styles.brandContainer}>
-            <View style={styles.logoBadge}>
-              <Ionicons name="bag-handle" size={24} color={BrandColors.white} />
-            </View>
-            <Text style={styles.brandName}>AVEX</Text>
-          </View>
+          {/* Main White Elevated Card */}
+          <View style={styles.card}>
+            {/* Card Title */}
+            <Text style={styles.cardTitle}>Create an Account?</Text>
 
-          {/* Heading */}
-          <View style={styles.header}>
-            <Text style={styles.title}>Create Account ✨</Text>
-            <Text style={styles.subtitle}>
-              Sign up to unlock special member pricing, track global orders, and enjoy fast checkout.
-            </Text>
-          </View>
-
-          {/* Form */}
-          <View style={styles.form}>
-            {/* Full Name */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Full Name</Text>
-              <View
-                style={[
-                  styles.inputWrapper,
-                  focusedField === 'name' && styles.inputWrapperFocused,
-                ]}>
-                <Feather
-                  name="user"
-                  size={19}
-                  color={focusedField === 'name' ? BrandColors.primary : BrandColors.secondaryText}
-                  style={styles.inputIcon}
-                />
-                <TextInput
-                  value={name}
-                  onChangeText={setName}
-                  placeholder="e.g. Jobby Miller"
-                  placeholderTextColor={BrandColors.mutedText}
-                  autoCapitalize="words"
-                  onFocus={() => setFocusedField('name')}
-                  onBlur={() => setFocusedField(null)}
-                  style={styles.textInput}
-                />
-              </View>
-            </View>
-
-            {/* Email Input */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Email Address</Text>
-              <View
-                style={[
-                  styles.inputWrapper,
-                  focusedField === 'email' && styles.inputWrapperFocused,
-                ]}>
-                <Feather
-                  name="mail"
-                  size={19}
-                  color={focusedField === 'email' ? BrandColors.primary : BrandColors.secondaryText}
-                  style={styles.inputIcon}
-                />
-                <TextInput
-                  value={email}
-                  onChangeText={setEmail}
-                  placeholder="name@example.com"
-                  placeholderTextColor={BrandColors.mutedText}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  onFocus={() => setFocusedField('email')}
-                  onBlur={() => setFocusedField(null)}
-                  style={styles.textInput}
-                />
-              </View>
-            </View>
-
-            {/* Password */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Password</Text>
-              <View
-                style={[
-                  styles.inputWrapper,
-                  focusedField === 'password' && styles.inputWrapperFocused,
-                ]}>
-                <Feather
-                  name="lock"
-                  size={19}
-                  color={focusedField === 'password' ? BrandColors.primary : BrandColors.secondaryText}
-                  style={styles.inputIcon}
-                />
-                <TextInput
-                  value={password}
-                  onChangeText={setPassword}
-                  placeholder="At least 8 characters"
-                  placeholderTextColor={BrandColors.mutedText}
-                  secureTextEntry={!showPassword}
-                  onFocus={() => setFocusedField('password')}
-                  onBlur={() => setFocusedField(null)}
-                  style={styles.textInput}
-                />
-                <TouchableOpacity
-                  onPress={() => setShowPassword(!showPassword)}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  activeOpacity={0.7}>
-                  <Feather
-                    name={showPassword ? 'eye' : 'eye-off'}
-                    size={18}
-                    color={BrandColors.secondaryText}
+            {/* Form Fields */}
+            <View style={styles.form}>
+              {/* Name Input */}
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Name</Text>
+                <View style={styles.inputContainer}>
+                  <TextInput
+                    value={name}
+                    onChangeText={setName}
+                    placeholder="Johan orindo"
+                    placeholderTextColor="#A0A5B1"
+                    autoCapitalize="words"
+                    style={styles.inputField}
                   />
+                </View>
+              </View>
+
+              {/* Email Input */}
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Email</Text>
+                <View style={styles.inputContainer}>
+                  <TextInput
+                    value={email}
+                    onChangeText={setEmail}
+                    placeholder="joedoe75@gmail.com"
+                    placeholderTextColor="#A0A5B1"
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    style={styles.inputField}
+                  />
+                </View>
+              </View>
+
+              {/* Password Input */}
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Password</Text>
+                <View style={styles.inputContainer}>
+                  <TextInput
+                    value={password}
+                    onChangeText={setPassword}
+                    placeholder="••••••••"
+                    placeholderTextColor="#A0A5B1"
+                    secureTextEntry={!showPassword}
+                    style={styles.inputField}
+                  />
+                  <TouchableOpacity
+                    onPress={() => setShowPassword(!showPassword)}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    activeOpacity={0.7}
+                    style={styles.eyeIconBtn}>
+                    <Feather
+                      name={showPassword ? 'eye' : 'eye-off'}
+                      size={17}
+                      color="#9E9E9E"
+                    />
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              {/* Terms Checkbox */}
+              <TouchableOpacity
+                style={styles.termsRow}
+                onPress={() => setAgreeTerms(!agreeTerms)}
+                activeOpacity={0.8}>
+                <View style={[styles.checkbox, agreeTerms && styles.checkboxActive]}>
+                  {agreeTerms && (
+                    <Feather name="check" size={11} color={BrandColors.white} />
+                  )}
+                </View>
+                <Text style={styles.termsText}>
+                  I agree to the{' '}
+                  <Text style={styles.termsHighlight}>Terms of Service</Text>
+                </Text>
+              </TouchableOpacity>
+
+              {/* Primary Action Button (Brand Orange) */}
+              <TouchableOpacity
+                style={[
+                  styles.primaryButton,
+                  (!agreeTerms || isLoading) && styles.primaryButtonDisabled,
+                ]}
+                onPress={handleSignUp}
+                disabled={!agreeTerms || isLoading}
+                activeOpacity={0.88}>
+                {isLoading ? (
+                  <ActivityIndicator color={BrandColors.white} />
+                ) : (
+                  <Text style={styles.primaryButtonText}>Create account</Text>
+                )}
+              </TouchableOpacity>
+
+              {/* Social Login Section */}
+              <Text style={styles.socialPrompt}>Or Sign in with</Text>
+
+              <View style={styles.socialIconsRow}>
+                {/* Facebook */}
+                <TouchableOpacity
+                  style={styles.socialCircle}
+                  onPress={handleSignUp}
+                  activeOpacity={0.8}
+                  accessibilityLabel="Sign up with Facebook">
+                  <Ionicons name="logo-facebook" size={20} color="#1877F2" />
+                </TouchableOpacity>
+
+                {/* Google */}
+                <TouchableOpacity
+                  style={styles.socialCircle}
+                  onPress={handleSignUp}
+                  activeOpacity={0.8}
+                  accessibilityLabel="Sign up with Google">
+                  <Ionicons name="logo-google" size={19} color="#EA4335" />
+                </TouchableOpacity>
+
+                {/* Apple */}
+                <TouchableOpacity
+                  style={styles.socialCircle}
+                  onPress={handleSignUp}
+                  activeOpacity={0.8}
+                  accessibilityLabel="Sign up with Apple">
+                  <Ionicons name="logo-apple" size={20} color="#111827" />
                 </TouchableOpacity>
               </View>
             </View>
-
-            {/* Terms & Conditions Checkbox */}
-            <TouchableOpacity
-              style={styles.termsRow}
-              onPress={() => setAgreeTerms(!agreeTerms)}
-              activeOpacity={0.8}>
-              <View style={[styles.checkbox, agreeTerms && styles.checkboxActive]}>
-                {agreeTerms && <Feather name="check" size={12} color={BrandColors.white} />}
-              </View>
-              <Text style={styles.termsText}>
-                I agree to Avex&apos;s{' '}
-                <Text style={styles.termsHighlight}>Terms of Service</Text> and{' '}
-                <Text style={styles.termsHighlight}>Privacy Policy</Text>
-              </Text>
-            </TouchableOpacity>
-
-            {/* Create Account Primary Button */}
-            <TouchableOpacity
-              style={[
-                styles.primaryButton,
-                (!agreeTerms || isLoading) && styles.primaryButtonDisabled,
-              ]}
-              onPress={handleSignUp}
-              disabled={!agreeTerms || isLoading}
-              activeOpacity={0.88}>
-              {isLoading ? (
-                <ActivityIndicator color={BrandColors.white} />
-              ) : (
-                <Text style={styles.primaryButtonText}>Create Account</Text>
-              )}
-            </TouchableOpacity>
-
-            {/* Divider */}
-            <View style={styles.dividerRow}>
-              <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>or sign up with</Text>
-              <View style={styles.dividerLine} />
-            </View>
-
-            {/* Social Logins */}
-            <View style={styles.socialRow}>
-              <TouchableOpacity
-                style={styles.socialButton}
-                onPress={handleSignUp}
-                activeOpacity={0.8}>
-                <Ionicons name="logo-google" size={20} color="#EA4335" />
-                <Text style={styles.socialText}>Google</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.socialButton}
-                onPress={handleSignUp}
-                activeOpacity={0.8}>
-                <Ionicons name="logo-apple" size={21} color={BrandColors.heading} />
-                <Text style={styles.socialText}>Apple</Text>
-              </TouchableOpacity>
-            </View>
           </View>
 
-          {/* Footer Link to Sign In */}
-          <View style={styles.footerRow}>
-            <Text style={styles.footerPrompt}>Already have an account?</Text>
+          {/* Under Card Navigation */}
+          <View style={styles.bottomNavRow}>
+            <Text style={styles.switchPrompt}>Already have an account?</Text>
             <TouchableOpacity
               onPress={() => router.push('/(auth)/login')}
               activeOpacity={0.7}>
-              <Text style={styles.footerLink}>Sign In</Text>
+              <Text style={styles.switchLink}>Login</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>
@@ -242,9 +207,9 @@ export default function SignUpScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: BrandColors.white,
+    backgroundColor: '#EFF2F7',
   },
-  topBar: {
+  topHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -252,115 +217,95 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.small,
   },
   backButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: BrandColors.lightGray,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: BrandColors.white,
     justifyContent: 'center',
     alignItems: 'center',
+    ...Shadows.soft,
+  },
+  brandTitle: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: BrandColors.primary,
+    letterSpacing: -0.3,
+  },
+  headerRightPlaceholder: {
+    width: 42,
   },
   scrollContent: {
-    paddingHorizontal: Spacing.extraLarge,
-    paddingTop: Spacing.tiny,
+    paddingHorizontal: Spacing.regular,
+    paddingTop: Spacing.medium,
     paddingBottom: Spacing.extraLarge,
   },
-  brandContainer: {
-    alignItems: 'center',
-    marginVertical: Spacing.small,
+  card: {
+    backgroundColor: BrandColors.white,
+    borderRadius: 34,
+    paddingVertical: 32,
+    paddingHorizontal: 22,
+    ...Shadows.card,
   },
-  logoBadge: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: BrandColors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    ...Shadows.primaryBtn,
-    marginBottom: 6,
-  },
-  brandName: {
-    fontSize: 14,
-    fontWeight: '900',
-    color: BrandColors.heading,
-    letterSpacing: 2,
-  },
-  header: {
-    alignItems: 'center',
-    marginVertical: Spacing.medium,
-  },
-  title: {
-    fontSize: 26,
+  cardTitle: {
+    fontSize: 21,
     fontWeight: '800',
     color: BrandColors.heading,
-    letterSpacing: -0.5,
-    marginBottom: 6,
-  },
-  subtitle: {
-    fontSize: 13,
-    color: BrandColors.secondaryText,
     textAlign: 'center',
-    lineHeight: 20,
-    paddingHorizontal: Spacing.small,
+    marginBottom: Spacing.large,
+    letterSpacing: -0.2,
   },
   form: {
-    marginTop: Spacing.small,
+    gap: Spacing.regular,
   },
   inputGroup: {
-    marginBottom: Spacing.regular,
+    gap: 6,
   },
   inputLabel: {
     fontSize: 13,
     fontWeight: '700',
-    color: BrandColors.heading,
-    marginBottom: 7,
+    color: '#3F3F46',
+    marginLeft: 2,
   },
-  inputWrapper: {
+  inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: BrandColors.lightGray,
-    borderRadius: BorderRadius.lg,
+    backgroundColor: '#F2F4F7',
+    borderRadius: 14,
+    height: 50,
     paddingHorizontal: Spacing.regular,
-    height: 52,
-    borderWidth: 1.5,
-    borderColor: 'transparent',
   },
-  inputWrapperFocused: {
-    borderColor: BrandColors.primary,
-    backgroundColor: BrandColors.white,
-  },
-  inputIcon: {
-    marginRight: 10,
-  },
-  textInput: {
+  inputField: {
     flex: 1,
-    fontSize: 15,
+    fontSize: 14,
     color: BrandColors.heading,
+  },
+  eyeIconBtn: {
+    padding: 4,
   },
   termsRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-    marginVertical: Spacing.small,
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 2,
   },
   checkbox: {
-    width: 19,
-    height: 19,
-    borderRadius: 5,
+    width: 17,
+    height: 17,
+    borderRadius: 4,
     borderWidth: 1.5,
-    borderColor: BrandColors.border,
+    borderColor: '#D1D5DB',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 2,
+    backgroundColor: '#FFFFFF',
   },
   checkboxActive: {
     backgroundColor: BrandColors.primary,
     borderColor: BrandColors.primary,
   },
   termsText: {
-    flex: 1,
     fontSize: 12,
-    color: BrandColors.secondaryText,
-    lineHeight: 18,
+    color: '#6B7280',
+    fontWeight: '500',
   },
   termsHighlight: {
     fontWeight: '700',
@@ -368,70 +313,57 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     backgroundColor: BrandColors.primary,
-    height: 54,
+    height: 52,
     borderRadius: BorderRadius.full,
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: Spacing.large,
+    marginTop: Spacing.small,
     ...Shadows.primaryBtn,
   },
   primaryButtonDisabled: {
     opacity: 0.65,
   },
   primaryButtonText: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '700',
     color: BrandColors.white,
     letterSpacing: 0.2,
   },
-  dividerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: Spacing.large,
-  },
-  dividerLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: BrandColors.border,
-  },
-  dividerText: {
+  socialPrompt: {
     fontSize: 12,
-    color: BrandColors.secondaryText,
-    paddingHorizontal: Spacing.medium,
+    color: '#9CA3AF',
+    textAlign: 'center',
+    marginTop: Spacing.medium,
     fontWeight: '500',
   },
-  socialRow: {
+  socialIconsRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: Spacing.medium,
-  },
-  socialButton: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: BrandColors.lightGray,
-    height: 48,
-    borderRadius: BorderRadius.lg,
-    gap: 8,
+    alignItems: 'center',
+    gap: 16,
+    marginTop: 4,
   },
-  socialText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: BrandColors.heading,
+  socialCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#F4F5F8',
+    justifyContent: 'center',
+    alignItems: 'center',
+    ...Shadows.soft,
   },
-  footerRow: {
+  bottomNavRow: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     gap: 6,
-    marginTop: Spacing.extraLarge,
+    marginTop: Spacing.large,
   },
-  footerPrompt: {
+  switchPrompt: {
     fontSize: 13,
     color: BrandColors.secondaryText,
   },
-  footerLink: {
+  switchLink: {
     fontSize: 13,
     fontWeight: '800',
     color: BrandColors.primary,
