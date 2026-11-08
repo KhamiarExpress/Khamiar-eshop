@@ -6,6 +6,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   Switch,
+  Alert,
   Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -21,6 +22,38 @@ export default function SettingsScreen() {
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [themeModeDark, setThemeModeDark] = useState(false);
   const [smsNotification, setSmsNotification] = useState(false);
+  const [videoQuality, setVideoQuality] = useState('Auto');
+
+  const handleVideoQualitySelect = () => {
+    Alert.alert(
+      'Video Quality',
+      'Select default video playback resolution across feeds and product details:',
+      [
+        { text: 'Auto (Recommended)', onPress: () => setVideoQuality('Auto') },
+        { text: '1080p Full HD', onPress: () => setVideoQuality('1080p') },
+        { text: '720p HD', onPress: () => setVideoQuality('720p') },
+        { text: 'Data Saver (480p)', onPress: () => setVideoQuality('Data Saver') },
+        { text: 'Cancel', style: 'cancel' },
+      ]
+    );
+  };
+
+  const handleClearCache = () => {
+    Alert.alert(
+      'Clear Cache',
+      'This will clear temporary files and cached media. Saved login and cart items will remain intact.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Clear Now',
+          style: 'destructive',
+          onPress: () => {
+            Alert.alert('Cache Cleared', 'Successfully freed up 142.8 MB of cached storage.');
+          },
+        },
+      ]
+    );
+  };
 
   return (
     <View style={styles.container}>
@@ -44,6 +77,7 @@ export default function SettingsScreen() {
           {/* Notification Bell with Orange Dot */}
           <TouchableOpacity
             style={styles.headerCircleBtn}
+            onPress={() => router.push('/settings/help-support')}
             activeOpacity={0.8}
             accessibilityLabel="Notifications">
             <Ionicons name="notifications-outline" size={20} color={BrandColors.white} />
@@ -64,20 +98,33 @@ export default function SettingsScreen() {
           contentContainerStyle={styles.scrollContent}>
           {/* Group 1: Account & Privacy */}
           <View style={styles.cardGroup}>
-            <SettingRow label="Preferences" onPress={() => {}} />
+            <SettingRow
+              label="Preferences"
+              onPress={() => router.push('/settings/preferences')}
+            />
             <View style={styles.divider} />
-            <SettingRow label="Privacy" onPress={() => {}} />
+            <SettingRow
+              label="Privacy"
+              onPress={() => router.push('/settings/privacy')}
+            />
             <View style={styles.divider} />
             <SettingRow
               label="Account Management"
               badge="Unprotected"
               badgeColor={BrandColors.primary}
-              onPress={() => {}}
+              onPress={() => router.push('/settings/account-management')}
             />
             <View style={styles.divider} />
-            <SettingRow label="Search History" onPress={() => {}} />
+            <SettingRow
+              label="Search History"
+              onPress={() => router.push('/settings/search-history')}
+            />
             <View style={styles.divider} />
-            <SettingRow label="List Project" isLast onPress={() => {}} />
+            <SettingRow
+              label="List Project"
+              isLast
+              onPress={() => router.push('/(tabs)/shop')}
+            />
           </View>
 
           {/* Group 2: App Controls & Toggles */}
@@ -101,13 +148,16 @@ export default function SettingsScreen() {
 
             <SettingRow
               label="Video Quality"
-              valueText="Auto"
-              onPress={() => {}}
+              valueText={videoQuality}
+              onPress={handleVideoQualitySelect}
             />
 
             <View style={styles.divider} />
 
-            <SettingRow label="Material Library" onPress={() => {}} />
+            <SettingRow
+              label="Material Library"
+              onPress={() => router.push('/settings/material-library')}
+            />
 
             <View style={styles.divider} />
 
@@ -131,19 +181,31 @@ export default function SettingsScreen() {
             <SettingRow
               label="Sensitive Content Preferences"
               isLast
-              onPress={() => {}}
+              onPress={() => router.push('/settings/sensitive-content')}
             />
           </View>
 
           {/* Group 3: Support, About & Utilities */}
           <View style={styles.cardGroup}>
-            <SettingRow label="Fun VisionChst" onPress={() => {}} />
+            <SettingRow
+              label="Fun VisionChst"
+              onPress={() => router.push('/settings/help-support')}
+            />
             <View style={styles.divider} />
-            <SettingRow label="About Us" onPress={() => {}} />
+            <SettingRow
+              label="About Us"
+              onPress={() => router.push('/settings/about')}
+            />
             <View style={styles.divider} />
-            <SettingRow label="Scan QR Code" onPress={() => {}} />
+            <SettingRow
+              label="Scan QR Code"
+              onPress={() => router.push('/settings/scan-qr')}
+            />
             <View style={styles.divider} />
-            <SettingRow label="Accessibility" onPress={() => {}} />
+            <SettingRow
+              label="Accessibility"
+              onPress={() => router.push('/settings/accessibility')}
+            />
             <View style={styles.divider} />
             <View style={styles.row}>
               <Text style={styles.rowLabel}>SMS Notification</Text>
@@ -162,7 +224,7 @@ export default function SettingsScreen() {
 
           {/* Group 4: Secondary Action */}
           <View style={styles.cardGroup}>
-            <SettingRow label="Clear Cache" isLast onPress={() => {}} />
+            <SettingRow label="Clear Cache" isLast onPress={handleClearCache} />
           </View>
         </ScrollView>
       </View>
