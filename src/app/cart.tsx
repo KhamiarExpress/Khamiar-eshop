@@ -372,7 +372,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: Spacing.regular,
-    paddingVertical: Spacing.medium,
+    paddingVertical: Spacing.small + 2,
     backgroundColor: BrandColors.white,
     borderTopWidth: 1,
     borderTopColor: '#F0F0F2',
@@ -382,14 +382,14 @@ const styles = StyleSheet.create({
     color: BrandColors.secondaryText,
   },
   checkoutAmount: {
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: '800',
     color: BrandColors.heading,
   },
   checkoutButton: {
     backgroundColor: BrandColors.primary,
-    paddingHorizontal: Spacing.extraLarge,
-    height: 50,
+    paddingHorizontal: 20,
+    height: 42,
     borderRadius: BorderRadius.full,
     justifyContent: 'center',
     alignItems: 'center',
@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
   },
   checkoutButtonText: {
     color: BrandColors.white,
-    fontSize: 15,
+    fontSize: 13.5,
     fontWeight: '700',
   },
 });
