@@ -6,170 +6,196 @@ import {
   StyleSheet,
   TouchableOpacity,
   Image,
+  Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import { Feather, Ionicons } from '@expo/vector-icons';
-import { BrandColors, BorderRadius, Spacing, Shadows } from '@/constants/theme';
+import { BrandColors, Spacing } from '@/constants/theme';
 import { USER_PROFILE } from '@/data/mockData';
 import { useShop } from '@/context/ShopContext';
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { wishlist, cartCount, user, logout } = useShop();
+  const { user, logout } = useShop();
 
-  const ORDER_STATUSES = [
-    { label: 'Unpaid', icon: 'credit-card', count: 1 },
-    { label: 'To Ship', icon: 'package', count: 2 },
-    { label: 'Shipped', icon: 'truck', count: 3 },
-    { label: 'To Review', icon: 'message-square', count: 0 },
-    { label: 'Returns', icon: 'rotate-ccw', count: 0 },
-  ];
+  const handleLogout = () => {
+    logout();
+    router.push('/(auth)/login');
+  };
 
   return (
-    <SafeAreaView edges={['top']} style={styles.container}>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}>
-        {/* User Profile Card */}
-        <View style={styles.profileCard}>
-          <Image
-            source={{ uri: user?.avatar || USER_PROFILE.avatar }}
-            style={styles.avatar}
-          />
-          <View style={styles.profileInfo}>
-            <Text style={styles.userName}>{user?.name || 'Guest User'}</Text>
-            <View style={styles.vipBadge}>
-              <Ionicons name="sparkles" size={12} color="#D97706" />
-              <Text style={styles.vipText}>
-                {user?.isLoggedIn ? 'Gold Member' : 'Guest'}
-              </Text>
-            </View>
-          </View>
+    <View style={styles.container}>
+      <StatusBar style="light" />
+
+      {/* Dark Header matching the reference design (#121214) */}
+      <SafeAreaView edges={['top']} style={styles.headerSafeArea}>
+        {/* Navigation Bar */}
+        <View style={styles.headerRow}>
           <TouchableOpacity
-            style={styles.settingsIcon}
-            onPress={() => router.push('/(auth)/login')}
-            activeOpacity={0.7}
-            accessibilityLabel="Switch Account">
-            <Feather name="log-in" size={20} color={BrandColors.primary} />
+            style={styles.headerCircleBtn}
+            onPress={() => router.replace('/(tabs)')}
+            activeOpacity={0.8}
+            accessibilityLabel="Go back">
+            <Feather name="chevron-left" size={22} color={BrandColors.white} />
+          </TouchableOpacity>
+
+          <Text style={styles.headerTitle}>Account</Text>
+
+          <TouchableOpacity
+            style={styles.headerCircleBtn}
+            activeOpacity={0.8}
+            accessibilityLabel="Notifications">
+            <Ionicons name="notifications-outline" size={20} color={BrandColors.white} />
+            <View style={styles.notificationDot} />
           </TouchableOpacity>
         </View>
 
-        {/* Quick Stats: Wishlist, Cart, Coupons */}
-        <View style={styles.statsCard}>
-          <TouchableOpacity
-            style={styles.statItem}
-            onPress={() => router.push('/(tabs)/shop')}
-            activeOpacity={0.7}>
-            <Text style={styles.statNumber}>{wishlist.length}</Text>
-            <Text style={styles.statLabel}>Wishlist</Text>
-          </TouchableOpacity>
-          <View style={styles.statDivider} />
-          <TouchableOpacity
-            style={styles.statItem}
-            onPress={() => router.push('/cart')}
-            activeOpacity={0.7}>
-            <Text style={styles.statNumber}>{cartCount}</Text>
-            <Text style={styles.statLabel}>In Cart</Text>
-          </TouchableOpacity>
-          <View style={styles.statDivider} />
-          <View style={styles.statItem}>
-            <Text style={styles.statNumber}>4</Text>
-            <Text style={styles.statLabel}>Coupons</Text>
-          </View>
-        </View>
-
-        {/* My Orders Section */}
-        <View style={styles.sectionContainer}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>My Orders</Text>
-            <TouchableOpacity activeOpacity={0.7}>
-              <Text style={styles.viewAllText}>View All</Text>
+        {/* User Avatar, Name & Email */}
+        <View style={styles.avatarSection}>
+          <View style={styles.avatarWrapper}>
+            <Image
+              source={{ uri: user?.avatar || USER_PROFILE.avatar }}
+              style={styles.avatar}
+            />
+            {/* Camera badge badge icon overlapping bottom-right of avatar */}
+            <TouchableOpacity
+              style={styles.cameraBadge}
+              activeOpacity={0.85}
+              accessibilityLabel="Change photo">
+              <Feather name="camera" size={13} color={BrandColors.white} />
             </TouchableOpacity>
           </View>
 
-          <View style={styles.ordersRow}>
-            {ORDER_STATUSES.map((order, i) => (
-              <TouchableOpacity key={i} style={styles.orderStatusItem} activeOpacity={0.75}>
-                <View style={styles.orderIconWrap}>
-                  <Feather name={order.icon as any} size={20} color={BrandColors.heading} />
-                  {order.count > 0 && (
-                    <View style={styles.orderBadge}>
-                      <Text style={styles.orderBadgeText}>{order.count}</Text>
-                    </View>
-                  )}
-                </View>
-                <Text style={styles.orderLabel}>{order.label}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          <Text style={styles.userName}>{user?.name || 'Marie T Wiedman'}</Text>
+          <Text style={styles.userEmail}>{user?.email || 'Marie@gmail.com'}</Text>
         </View>
+      </SafeAreaView>
 
-        {/* Demo Button to Experience Onboarding */}
-        <TouchableOpacity
-          style={styles.onboardingBanner}
-          onPress={() => router.push('/onboarding')}
-          activeOpacity={0.88}>
-          <View style={styles.onboardingBannerLeft}>
-            <Feather name="layers" size={20} color={BrandColors.primary} />
-            <View>
-              <Text style={styles.bannerTitle}>View Onboarding Screen</Text>
-              <Text style={styles.bannerSubtitle}>Experience the initial welcome flow</Text>
-            </View>
+      {/* White Sheet with Rounded Top Corners */}
+      <View style={styles.sheetContainer}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent}>
+          {/* Group 1: Wallet */}
+          <View style={styles.cardGroup}>
+            <AccountRow
+              icon={<Ionicons name="wallet-outline" size={19} color="#1A1A1A" />}
+              label="Wallet"
+              onPress={() => {}}
+            />
           </View>
-          <Feather name="chevron-right" size={18} color={BrandColors.secondaryText} />
-        </TouchableOpacity>
 
-        {/* Account Menu Items */}
-        <View style={styles.menuCard}>
-          <MenuItem icon="map-pin" title="Shipping Address" subtitle="3 saved addresses" />
-          <MenuItem icon="credit-card" title="Payment Methods" subtitle="Visa ending in 4242" />
-          <MenuItem icon="shield" title="Security & Privacy" />
-          <MenuItem icon="help-circle" title="Help & Customer Service" />
-          <TouchableOpacity
-            style={styles.menuRow}
-            onPress={() => {
-              logout();
-              router.push('/(auth)/login');
-            }}
-            activeOpacity={0.7}>
-            <View style={styles.menuLeft}>
-              <View style={[styles.menuIconContainer, { backgroundColor: '#FEE2E2' }]}>
-                <Feather name="log-out" size={18} color="#DC2626" />
-              </View>
-              <View>
-                <Text style={[styles.menuTitle, { color: '#DC2626' }]}>Sign Out / Switch Account</Text>
-              </View>
-            </View>
-            <Feather name="chevron-right" size={18} color={BrandColors.secondaryText} />
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+          {/* Group 2: Profile & Activities */}
+          <View style={styles.cardGroup}>
+            <AccountRow
+              icon={<Feather name="edit-3" size={18} color="#1A1A1A" />}
+              label="Edit Profile"
+              onPress={() => {}}
+            />
+            <View style={styles.divider} />
+            <AccountRow
+              icon={<Feather name="slash" size={18} color="#1A1A1A" />}
+              label="View Blocked Users"
+              onPress={() => {}}
+            />
+            <View style={styles.divider} />
+            <AccountRow
+              icon={<Feather name="check-square" size={18} color="#1A1A1A" />}
+              label="Task Center"
+              onPress={() => {}}
+            />
+            <View style={styles.divider} />
+            <AccountRow
+              icon={<Feather name="grid" size={18} color="#1A1A1A" />}
+              label="Activities"
+              onPress={() => {}}
+            />
+          </View>
+
+          {/* Group 3: Settings, VIP Level, Favorites, Downloads */}
+          <View style={styles.cardGroup}>
+            <AccountRow
+              icon={<Feather name="settings" size={18} color="#1A1A1A" />}
+              label="Settings"
+              onPress={() => router.push('/settings')}
+            />
+            <View style={styles.divider} />
+            <AccountRow
+              icon={<Feather name="shield" size={18} color="#1A1A1A" />}
+              label="Level"
+              badge="Gold"
+              badgeColor={BrandColors.primary}
+              onPress={() => {}}
+            />
+            <View style={styles.divider} />
+            <AccountRow
+              icon={<Feather name="heart" size={18} color="#1A1A1A" />}
+              label="Favorites"
+              onPress={() => router.push('/(tabs)/shop')}
+            />
+            <View style={styles.divider} />
+            <AccountRow
+              icon={<Feather name="download" size={18} color="#1A1A1A" />}
+              label="Downloads"
+              onPress={() => {}}
+            />
+          </View>
+
+          {/* Group 4: Logout Action */}
+          <View style={styles.cardGroup}>
+            <AccountRow
+              icon={<Feather name="log-out" size={18} color="#EF4444" />}
+              label="Logout"
+              labelColor="#EF4444"
+              iconBgColor="#FEE2E2"
+              onPress={handleLogout}
+            />
+          </View>
+        </ScrollView>
+      </View>
+    </View>
   );
 }
 
-function MenuItem({
+interface AccountRowProps {
+  icon: React.ReactNode;
+  label: string;
+  labelColor?: string;
+  badge?: string;
+  badgeColor?: string;
+  iconBgColor?: string;
+  onPress?: () => void;
+}
+
+function AccountRow({
   icon,
-  title,
-  subtitle,
-}: {
-  icon: any;
-  title: string;
-  subtitle?: string;
-}) {
+  label,
+  labelColor = '#1A1A1A',
+  badge,
+  badgeColor = BrandColors.primary,
+  iconBgColor = '#ECECED',
+  onPress,
+}: AccountRowProps) {
   return (
-    <TouchableOpacity style={styles.menuRow} activeOpacity={0.7}>
-      <View style={styles.menuLeft}>
-        <View style={styles.menuIconContainer}>
-          <Feather name={icon} size={18} color={BrandColors.heading} />
+    <TouchableOpacity
+      style={styles.row}
+      onPress={onPress}
+      activeOpacity={0.65}>
+      <View style={styles.rowLeft}>
+        <View style={[styles.iconContainer, { backgroundColor: iconBgColor }]}>
+          {icon}
         </View>
-        <View>
-          <Text style={styles.menuTitle}>{title}</Text>
-          {subtitle && <Text style={styles.menuSubtitle}>{subtitle}</Text>}
-        </View>
+        <Text style={[styles.rowLabel, { color: labelColor }]}>{label}</Text>
       </View>
-      <Feather name="chevron-right" size={18} color={BrandColors.secondaryText} />
+
+      <View style={styles.rowRight}>
+        {badge && (
+          <Text style={[styles.badgeText, { color: badgeColor }]}>{badge}</Text>
+        )}
+        <Feather name="chevron-right" size={18} color="#9CA3AF" />
+      </View>
     </TouchableOpacity>
   );
 }
@@ -177,209 +203,138 @@ function MenuItem({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: BrandColors.surfaceGray,
+    backgroundColor: '#121214',
   },
-  scrollContent: {
+  headerSafeArea: {
+    backgroundColor: '#121214',
+    paddingBottom: Spacing.large,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: Spacing.regular,
-    paddingBottom: Spacing.massive,
+    paddingTop: Spacing.small,
   },
-  profileCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: BrandColors.white,
-    borderRadius: BorderRadius.xl,
-    padding: Spacing.regular,
-    marginTop: Spacing.small,
-    ...Shadows.soft,
-  },
-  avatar: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    borderWidth: 2,
-    borderColor: BrandColors.lightGray,
-  },
-  profileInfo: {
-    flex: 1,
-    marginLeft: Spacing.medium,
-  },
-  userName: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: BrandColors.heading,
-  },
-  vipBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#FEF3C7',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: BorderRadius.full,
-    alignSelf: 'flex-start',
-    marginTop: 4,
-  },
-  vipText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#D97706',
-  },
-  settingsIcon: {
-    padding: Spacing.small,
-  },
-  statsCard: {
-    flexDirection: 'row',
-    backgroundColor: BrandColors.white,
-    borderRadius: BorderRadius.xl,
-    paddingVertical: Spacing.regular,
-    marginTop: Spacing.medium,
-    justifyContent: 'space-around',
-    alignItems: 'center',
-    ...Shadows.soft,
-  },
-  statItem: {
-    alignItems: 'center',
-    flex: 1,
-  },
-  statNumber: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: BrandColors.heading,
-  },
-  statLabel: {
-    fontSize: 12,
-    color: BrandColors.secondaryText,
-    marginTop: 3,
-    fontWeight: '500',
-  },
-  statDivider: {
-    width: 1,
-    height: 28,
-    backgroundColor: BrandColors.border,
-  },
-  sectionContainer: {
-    backgroundColor: BrandColors.white,
-    borderRadius: BorderRadius.xl,
-    padding: Spacing.regular,
-    marginTop: Spacing.medium,
-    ...Shadows.soft,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: Spacing.regular,
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: BrandColors.heading,
-  },
-  viewAllText: {
-    fontSize: 13,
-    color: BrandColors.secondaryText,
-    fontWeight: '500',
-  },
-  ordersRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  orderStatusItem: {
-    alignItems: 'center',
-    flex: 1,
-  },
-  orderIconWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: BrandColors.lightGray,
+  headerCircleBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#1F1F24',
     justifyContent: 'center',
     alignItems: 'center',
     position: 'relative',
-    marginBottom: 6,
   },
-  orderBadge: {
+  notificationDot: {
     position: 'absolute',
-    top: 4,
-    right: 4,
-    minWidth: 16,
-    height: 16,
-    borderRadius: 8,
+    top: 9,
+    right: 9,
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
     backgroundColor: BrandColors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 4,
+    borderWidth: 1,
+    borderColor: '#121214',
   },
-  orderBadgeText: {
-    fontSize: 9,
+  headerTitle: {
+    fontSize: 18,
     fontWeight: '800',
     color: BrandColors.white,
+    letterSpacing: -0.2,
   },
-  orderLabel: {
-    fontSize: 11,
-    color: BrandColors.heading,
-    fontWeight: '500',
-  },
-  onboardingBanner: {
-    flexDirection: 'row',
+  avatarSection: {
     alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: BrandColors.primaryLight,
-    padding: Spacing.regular,
-    borderRadius: BorderRadius.xl,
     marginTop: Spacing.medium,
   },
-  onboardingBannerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
+  avatarWrapper: {
+    position: 'relative',
+    marginBottom: Spacing.small,
   },
-  bannerTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: BrandColors.primaryDark,
+  avatar: {
+    width: 82,
+    height: 82,
+    borderRadius: 41,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    backgroundColor: '#2A2A30',
   },
-  bannerSubtitle: {
-    fontSize: 12,
-    color: BrandColors.secondaryText,
-  },
-  menuCard: {
-    backgroundColor: BrandColors.white,
-    borderRadius: BorderRadius.xl,
-    padding: Spacing.small,
-    marginTop: Spacing.medium,
-    ...Shadows.soft,
-  },
-  menuRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: Spacing.medium,
-    paddingHorizontal: Spacing.small,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
-  },
-  menuLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  menuIconContainer: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: BrandColors.lightGray,
+  cameraBadge: {
+    position: 'absolute',
+    bottom: -2,
+    right: -2,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#1F1F24',
+    borderWidth: 2,
+    borderColor: '#121214',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  menuTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: BrandColors.heading,
+  userName: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: BrandColors.white,
+    letterSpacing: -0.3,
   },
-  menuSubtitle: {
-    fontSize: 12,
-    color: BrandColors.secondaryText,
-    marginTop: 2,
+  userEmail: {
+    fontSize: 13,
+    color: '#9CA3AF',
+    marginTop: 3,
+    fontWeight: '500',
+  },
+  sheetContainer: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+    overflow: 'hidden',
+  },
+  scrollContent: {
+    paddingHorizontal: Spacing.regular,
+    paddingTop: Spacing.large,
+    paddingBottom: Platform.select({ ios: 110, android: 120 }),
+    gap: Spacing.medium,
+  },
+  cardGroup: {
+    backgroundColor: BrandColors.cardGray,
+    borderRadius: 20,
+    paddingHorizontal: Spacing.regular,
+    overflow: 'hidden',
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 14,
+  },
+  rowLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  iconContainer: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  rowLabel: {
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  rowRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  badgeText: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  divider: {
+    height: 1,
+    backgroundColor: '#EDEDF0',
   },
 });
