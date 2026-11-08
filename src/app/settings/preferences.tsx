@@ -19,7 +19,7 @@ export default function PreferencesScreen() {
   const router = useRouter();
 
   const [selectedLanguage, setSelectedLanguage] = useState('English (US)');
-  const [selectedCurrency, setSelectedCurrency] = useState('USD ($)');
+  const [selectedCurrency, setSelectedCurrency] = useState('TZS (TSh)');
   const [autoPlayVideos, setAutoPlayVideos] = useState<'wifi' | 'always' | 'never'>('wifi');
   const [hapticFeedback, setHapticFeedback] = useState(true);
   const [soundEffects, setSoundEffects] = useState(true);
@@ -36,10 +36,10 @@ export default function PreferencesScreen() {
 
   const handleCurrencySelect = () => {
     Alert.alert('Currency', 'Choose preferred pricing currency:', [
+      { text: 'TZS (TSh)', onPress: () => setSelectedCurrency('TZS (TSh)') },
       { text: 'USD ($)', onPress: () => setSelectedCurrency('USD ($)') },
-      { text: 'TZS (TSh)', onPress: () => setSelectedCurrency('TZS') },
       { text: 'EUR (€)', onPress: () => setSelectedCurrency('EUR (€)') },
-      { text: 'KES (KSh)', onPress: () => setSelectedCurrency('KES') },
+      { text: 'KES (KSh)', onPress: () => setSelectedCurrency('KES (KSh)') },
       { text: 'Cancel', style: 'cancel' },
     ]);
   };

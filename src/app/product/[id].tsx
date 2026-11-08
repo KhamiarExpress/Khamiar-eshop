@@ -12,7 +12,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import { BrandColors, BorderRadius, Spacing, Shadows } from '@/constants/theme';
-import { PRODUCTS, Product } from '@/data/mockData';
+import { PRODUCTS, Product, formatTSh } from '@/data/mockData';
 import { useShop } from '@/context/ShopContext';
 
 export default function ProductDetailsScreen() {
@@ -35,7 +35,7 @@ export default function ProductDetailsScreen() {
   const handleShare = async () => {
     try {
       await Share.share({
-        message: `Check out ${product.name} on Avex for $${product.price.toFixed(2)}!`,
+        message: `Check out ${product.name} on Avex for ${formatTSh(product.price)}!`,
       });
     } catch {
       // ignore
@@ -119,7 +119,19 @@ export default function ProductDetailsScreen() {
         {/* Product Title, Subtitle & Stepper */}
         <View style={styles.infoRow}>
           <View style={styles.titleWrapper}>
-            <Text style={styles.productTitle}>{product.name}</Text>
+            <View style={styles.titleBadgeRow}>
+              {product.badgeText === 'Choice' && (
+                <View style={styles.choiceBadge}>
+                  <Text style={styles.choiceBadgeText}>Choice</Text>
+                </View>
+              )}
+              {product.badgeText === '11.11 Sale' && (
+                <View style={styles.saleBadge}>
+                  <Text style={styles.saleBadgeText}>11.11 Sale</Text>
+                </View>
+              )}
+              <Text style={styles.productTitle}>{product.name}</Text>
+            </View>
             <Text style={styles.productSubtitle}>{product.subtitle}</Text>
           </View>
 
@@ -143,6 +155,50 @@ export default function ProductDetailsScreen() {
               <Feather name="plus" size={15} color={BrandColors.white} />
             </TouchableOpacity>
           </View>
+        </View>
+
+        {/* AliExpress Social Proof & Rating */}
+        <View style={styles.socialProofRow}>
+          {product.soldCount && (
+            <>
+              <Text style={styles.soldCountText}>{product.soldCount}</Text>
+              <Text style={styles.dividerDot}>•</Text>
+            </>
+          )}
+          <View style={styles.starRow}>
+            <Ionicons name="star" size={14} color="#FFB800" />
+            <Text style={styles.ratingScore}>{product.rating.toFixed(1)}</Text>
+          </View>
+          <Text style={styles.reviewsCountText}>({product.reviewsCount} reviews)</Text>
+        </View>
+
+        {/* Pricing Banner with TSh & Discounts */}
+        <View style={styles.priceBanner}>
+          <View style={styles.priceRow}>
+            <Text style={styles.currencyPrefix}>TSh</Text>
+            <Text style={styles.priceAmount}>
+              {Math.round(product.price).toLocaleString('en-US')}
+            </Text>
+            {product.originalPrice && (
+              <Text style={styles.originalPriceText}>
+                {formatTSh(product.originalPrice)}
+              </Text>
+            )}
+            {product.discountPercent && (
+              <View style={styles.discountPill}>
+                <Text style={styles.discountPillText}>-{product.discountPercent}%</Text>
+              </View>
+            )}
+          </View>
+
+          {product.voucherText && (
+            <View style={styles.voucherRow}>
+              <View style={styles.voucherChip}>
+                <Ionicons name="pricetag" size={11} color="#E11D48" style={{ marginRight: 4 }} />
+                <Text style={styles.voucherChipText}>{product.voucherText}</Text>
+              </View>
+            </View>
+          )}
         </View>
 
         {/* Select Size and Select Color Sections - Separated to avoid overlap on mobile */}
@@ -239,7 +295,7 @@ export default function ProductDetailsScreen() {
       <View style={styles.bottomBar}>
         {/* Bordered Price Container */}
         <View style={styles.priceContainer}>
-          <Text style={styles.priceText}>${(product.price * quantity).toFixed(2)}</Text>
+          <Text style={styles.priceText}>{formatTSh(product.price * quantity)}</Text>
         </View>
 
         {/* Add to Cart Primary Button */}
@@ -358,6 +414,125 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: BrandColors.secondaryText,
     marginTop: 3,
+  },
+  titleBadgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  choiceBadge: {
+    backgroundColor: '#FFD700',
+    paddingHorizontal: 6,
+    paddingVertical: 2.5,
+    borderRadius: 4,
+  },
+  choiceBadgeText: {
+    color: '#111827',
+    fontSize: 11,
+    fontWeight: '800',
+    textTransform: 'uppercase',
+  },
+  saleBadge: {
+    backgroundColor: '#FF2442',
+    paddingHorizontal: 6,
+    paddingVertical: 2.5,
+    borderRadius: 4,
+  },
+  saleBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  socialProofRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: -8,
+    marginBottom: Spacing.medium,
+  },
+  soldCountText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: BrandColors.secondaryText,
+  },
+  dividerDot: {
+    fontSize: 12,
+    color: '#CBD5E1',
+  },
+  starRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+  },
+  ratingScore: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: BrandColors.heading,
+  },
+  reviewsCountText: {
+    fontSize: 12,
+    color: BrandColors.secondaryText,
+  },
+  priceBanner: {
+    backgroundColor: '#FFF9F5',
+    borderWidth: 1,
+    borderColor: '#FFE2D1',
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.medium,
+    marginBottom: Spacing.medium,
+    gap: 8,
+  },
+  priceRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  currencyPrefix: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: BrandColors.primary,
+  },
+  priceAmount: {
+    fontSize: 24,
+    fontWeight: '900',
+    color: BrandColors.heading,
+  },
+  originalPriceText: {
+    fontSize: 14,
+    color: BrandColors.mutedText,
+    textDecorationLine: 'line-through',
+  },
+  discountPill: {
+    backgroundColor: '#FF4D4F',
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  discountPillText: {
+    color: BrandColors.white,
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  voucherRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  voucherChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFF1F2',
+    borderWidth: 1,
+    borderColor: '#FECDD3',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  voucherChipText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#E11D48',
   },
   stepperContainer: {
     flexDirection: 'row',
@@ -500,14 +675,13 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: BrandColors.border,
     borderRadius: BorderRadius.full,
-    paddingHorizontal: Spacing.regular,
+    paddingHorizontal: 16,
     height: 52,
     justifyContent: 'center',
     alignItems: 'center',
-    minWidth: 110,
   },
   priceText: {
-    fontSize: 17,
+    fontSize: 15,
     fontWeight: '800',
     color: BrandColors.heading,
   },

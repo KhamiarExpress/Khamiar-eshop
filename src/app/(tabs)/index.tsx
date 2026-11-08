@@ -138,9 +138,10 @@ const styles = StyleSheet.create({
   gridContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Spacing.medium,
+    justifyContent: 'space-between',
+    rowGap: Spacing.medium,
   },
   gridItem: {
-    width: '47.5%',
+    width: '48.2%',
   },
 });

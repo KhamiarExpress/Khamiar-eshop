@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { BrandColors, BorderRadius, Spacing, Shadows } from '@/constants/theme';
 import { useShop } from '@/context/ShopContext';
+import { formatTSh } from '@/data/mockData';
 
 export default function CartScreen() {
   const router = useRouter();
@@ -98,7 +99,7 @@ export default function CartScreen() {
                   {/* Price & Stepper */}
                   <View style={styles.priceStepperRow}>
                     <Text style={styles.itemPrice}>
-                      ${(item.product.price * item.quantity).toFixed(2)}
+                      {formatTSh(item.product.price * item.quantity)}
                     </Text>
 
                     <View style={styles.stepper}>
@@ -133,7 +134,7 @@ export default function CartScreen() {
 
               <View style={styles.summaryRow}>
                 <Text style={styles.summaryLabel}>Subtotal</Text>
-                <Text style={styles.summaryValue}>${cartTotal.toFixed(2)}</Text>
+                <Text style={styles.summaryValue}>{formatTSh(cartTotal)}</Text>
               </View>
 
               <View style={styles.summaryRow}>
@@ -147,7 +148,7 @@ export default function CartScreen() {
 
               <View style={styles.summaryRow}>
                 <Text style={styles.totalLabel}>Total</Text>
-                <Text style={styles.totalValue}>${totalWithShipping.toFixed(2)}</Text>
+                <Text style={styles.totalValue}>{formatTSh(totalWithShipping)}</Text>
               </View>
             </View>
           </ScrollView>
@@ -156,7 +157,7 @@ export default function CartScreen() {
           <View style={styles.checkoutBar}>
             <View>
               <Text style={styles.checkoutLabel}>Total Amount</Text>
-              <Text style={styles.checkoutAmount}>${totalWithShipping.toFixed(2)}</Text>
+              <Text style={styles.checkoutAmount}>{formatTSh(totalWithShipping)}</Text>
             </View>
 
             <TouchableOpacity style={styles.checkoutButton} activeOpacity={0.88}>
