@@ -109,6 +109,19 @@ export default function AccountManagementScreen() {
 
             <View style={styles.divider} />
 
+            <TouchableOpacity
+              style={styles.row}
+              onPress={() => router.push('/address/index')}
+              activeOpacity={0.7}>
+              <View>
+                <Text style={styles.rowLabel}>Shipping Addresses</Text>
+                <Text style={styles.rowSubLabel}>Manage delivery addresses & defaults</Text>
+              </View>
+              <Feather name="chevron-right" size={18} color="#9CA3AF" />
+            </TouchableOpacity>
+
+            <View style={styles.divider} />
+
             <TouchableOpacity style={styles.row} activeOpacity={0.7}>
               <View>
                 <Text style={styles.rowLabel}>Email</Text>

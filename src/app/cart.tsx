@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -6,13 +6,10 @@ import {
   StyleSheet,
   TouchableOpacity,
   Image,
-  ActivityIndicator,
-  Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
-import * as Network from 'expo-network';
 import { BrandColors, BorderRadius, Spacing, Shadows } from '@/constants/theme';
 import { EmptyState } from '@/components/EmptyState';
 import { useShop } from '@/context/ShopContext';
@@ -20,8 +17,7 @@ import { formatTSh } from '@/data/mockData';
 
 export default function CartScreen() {
   const router = useRouter();
-  const { cart, removeFromCart, updateQuantity, clearCart, cartTotal } = useShop();
-  const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const { cart, removeFromCart, updateQuantity, cartTotal } = useShop();
 
   const shippingCost = cart.length > 0 ? 0 : 0; // Free shipping promo
   const totalWithShipping = cartTotal + shippingCost;
@@ -34,37 +30,8 @@ export default function CartScreen() {
     }
   };
 
-  const handleCheckout = async () => {
-    setIsCheckingOut(true);
-    try {
-      const netState = await Network.getNetworkStateAsync();
-      if (netState.isConnected === false || netState.isInternetReachable === false) {
-        Alert.alert(
-          'Offline',
-          'Cannot complete checkout while offline. Please reconnect to the internet and try again.',
-          [{ text: 'OK' }]
-        );
-        setIsCheckingOut(false);
-        return;
-      }
-    } catch {
-      // If check fails, proceed gracefully
-    }
-
-    setTimeout(() => {
-      setIsCheckingOut(false);
-      clearCart();
-      Alert.alert(
-        'Order Confirmed! 🎉',
-        `Your order of ${formatTSh(totalWithShipping)} has been received and is being prepared for Avex Express delivery.`,
-        [
-          {
-            text: 'Continue Shopping',
-            onPress: () => router.replace('/(tabs)/shop'),
-          },
-        ]
-      );
-    }, 1200);
+  const handleCheckout = () => {
+    router.push('/checkout');
   };
 
   return (
@@ -202,18 +169,10 @@ export default function CartScreen() {
             </View>
 
             <TouchableOpacity
-              style={[styles.checkoutButton, isCheckingOut && styles.checkoutButtonDisabled]}
+              style={styles.checkoutButton}
               onPress={handleCheckout}
-              disabled={isCheckingOut}
               activeOpacity={0.88}>
-              {isCheckingOut ? (
-                <View style={styles.checkoutLoadingRow}>
-                  <ActivityIndicator size="small" color={BrandColors.white} />
-                  <Text style={styles.checkoutButtonText}>Processing...</Text>
-                </View>
-              ) : (
-                <Text style={styles.checkoutButtonText}>Proceed to Checkout</Text>
-              )}
+              <Text style={styles.checkoutButtonText}>Proceed to Checkout</Text>
             </TouchableOpacity>
           </View>
         </>

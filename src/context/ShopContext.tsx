@@ -7,6 +7,16 @@ import {
   updateUserAvatar,
   clearSession,
 } from '@/services/authStorage';
+import {
+  ShippingAddress,
+  PlacedOrder,
+  getSavedAddresses,
+  saveAddresses,
+  getSavedOrders,
+  saveOrders,
+} from '@/services/orderStorage';
+
+export { ShippingAddress, PlacedOrder };
 
 export interface CartItem {
   product: Product;
@@ -40,6 +50,28 @@ interface ShopContextType {
   signup: (name: string, email: string, password?: string) => Promise<User>;
   logout: () => Promise<void>;
   updateAvatar: (avatarUri: string) => Promise<User | null>;
+  addresses: ShippingAddress[];
+  selectedAddress: ShippingAddress | null;
+  selectAddress: (id: string) => void;
+  addAddress: (addr: Omit<ShippingAddress, 'id'>) => ShippingAddress;
+  deleteAddress: (id: string) => void;
+  orders: PlacedOrder[];
+  placeOrder: (details: {
+    address: ShippingAddress;
+    paymentMethod: string;
+    shippingFee: number;
+    discount: number;
+  }) => PlacedOrder;
+}
+
+function generateOrderId(): string {
+  const randomSuffix = Math.floor(100000 + Math.random() * 900000);
+  return `AVX-${randomSuffix}`;
+}
+
+function generateTrackingNumber(): string {
+  const randomSuffix = Math.floor(1000000 + Math.random() * 9000000);
+  return `TZ-AVX-${randomSuffix}`;
 }
 
 const ShopContext = createContext<ShopContextType | undefined>(undefined);
@@ -75,6 +107,98 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
       quantity: 1,
     },
   ]);
+
+  const [addresses, setAddresses] = useState<ShippingAddress[]>([]);
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
+  const [orders, setOrders] = useState<PlacedOrder[]>([]);
+
+  useEffect(() => {
+    getSavedAddresses().then((addrs) => {
+      setAddresses(addrs);
+      const def = addrs.find((a) => a.isDefault) || addrs[0];
+      if (def) setSelectedAddressId(def.id);
+    });
+    getSavedOrders().then((ordrs) => {
+      setOrders(ordrs);
+    });
+  }, []);
+
+  const selectedAddress =
+    addresses.find((a) => a.id === selectedAddressId) ||
+    addresses.find((a) => a.isDefault) ||
+    addresses[0] ||
+    null;
+
+  const selectAddress = (id: string) => {
+    setSelectedAddressId(id);
+  };
+
+  const addAddress = (newAddrData: Omit<ShippingAddress, 'id'>) => {
+    const id = `addr-${Date.now()}`;
+    const newAddr: ShippingAddress = { ...newAddrData, id };
+    const nextAddresses = newAddr.isDefault
+      ? [...addresses.map((a) => ({ ...a, isDefault: false })), newAddr]
+      : [...addresses, newAddr];
+    setAddresses(nextAddresses);
+    saveAddresses(nextAddresses);
+    setSelectedAddressId(id);
+    return newAddr;
+  };
+
+  const deleteAddress = (id: string) => {
+    const nextAddresses = addresses.filter((a) => a.id !== id);
+    setAddresses(nextAddresses);
+    saveAddresses(nextAddresses);
+    if (selectedAddressId === id) {
+      setSelectedAddressId(nextAddresses[0]?.id || null);
+    }
+  };
+
+  const placeOrder = (details: {
+    address: ShippingAddress;
+    paymentMethod: string;
+    shippingFee: number;
+    discount: number;
+  }): PlacedOrder => {
+    const orderId = generateOrderId();
+    const now = new Date();
+    const dateFormatted = now.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+
+    const deliveryDate = new Date(now.getTime() + 4 * 24 * 60 * 60 * 1000);
+    const estDeliveryFormatted = deliveryDate.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+
+    const subtotal = cartTotal;
+    const total = Math.max(0, subtotal + details.shippingFee - details.discount);
+
+    const newOrder: PlacedOrder = {
+      id: orderId,
+      date: dateFormatted,
+      items: [...cart],
+      subtotal,
+      shippingFee: details.shippingFee,
+      discount: details.discount,
+      total,
+      shippingAddress: details.address,
+      paymentMethod: details.paymentMethod,
+      status: 'Processing',
+      trackingNumber: generateTrackingNumber(),
+      estimatedDelivery: estDeliveryFormatted,
+    };
+
+    const nextOrders = [newOrder, ...orders];
+    setOrders(nextOrders);
+    saveOrders(nextOrders);
+    clearCart();
+    return newOrder;
+  };
 
   const login = async (email: string, password?: string) => {
     const authenticated = await authenticateAccount(email, password);
@@ -175,6 +299,13 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
         signup,
         logout,
         updateAvatar,
+        addresses,
+        selectedAddress,
+        selectAddress,
+        addAddress,
+        deleteAddress,
+        orders,
+        placeOrder,
       }}>
       {children}
     </ShopContext.Provider>

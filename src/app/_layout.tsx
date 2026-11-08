@@ -30,6 +30,10 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="settings" />
         <Stack.Screen name="product/[id]" />
+        <Stack.Screen name="checkout" />
+        <Stack.Screen name="address/index" />
+        <Stack.Screen name="address/add" />
+        <Stack.Screen name="order-success" />
         <Stack.Screen
           name="cart"
           options={{
