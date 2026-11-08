@@ -49,7 +49,7 @@ export default function HomeScreen() {
         <HomeHeader
           cartCount={cartCount}
           onCartPress={() => router.push('/cart')}
-          onNotificationPress={() => router.push('/cart')}
+          onNotificationPress={() => router.push('/settings/help-support')}
           onProfilePress={() => router.push('/(tabs)/profile')}
         />
 
