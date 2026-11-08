@@ -80,9 +80,6 @@ export default function AccountSuccessScreen() {
         style={StyleSheet.absoluteFill}
       />
 
-      {/* Ambient background glow highlights */}
-      <View style={styles.ambientGlow} />
-
       <SafeAreaView edges={['top', 'bottom']} style={styles.safeContainer}>
         {/* Center Content Section */}
         <View style={styles.centerWrapper}>
@@ -125,16 +122,6 @@ const styles = StyleSheet.create({
     flex: 1,
     position: 'relative',
     overflow: 'hidden',
-  },
-  ambientGlow: {
-    position: 'absolute',
-    top: '25%',
-    left: '15%',
-    width: 280,
-    height: 280,
-    borderRadius: 140,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
-    zIndex: 1,
   },
   safeContainer: {
     flex: 1,
