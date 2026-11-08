@@ -32,6 +32,13 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Avex to access your photo library to select a profile picture.",
+          "cameraPermission": "Allow Avex to access your camera to take a new profile photo."
+        }
       ]
     ],
     "experiments": {

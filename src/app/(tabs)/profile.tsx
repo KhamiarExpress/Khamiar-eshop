@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -7,11 +7,15 @@ import {
   TouchableOpacity,
   Image,
   Platform,
+  Modal,
+  Alert,
+  ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Feather, Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 import { BrandColors, Spacing, Shadows } from '@/constants/theme';
 import { useShop } from '@/context/ShopContext';
 
@@ -26,7 +30,9 @@ function getInitials(name?: string): string {
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { user, logout } = useShop();
+  const { user, logout, updateAvatar } = useShop();
+  const [isPickerVisible, setIsPickerVisible] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
 
   const handleLogout = async () => {
     await logout();
@@ -34,6 +40,74 @@ export default function ProfileScreen() {
   };
 
   const isLoggedIn = !!user && !!user.isLoggedIn;
+  const hasCustomPhoto =
+    !!user?.avatar &&
+    !user.avatar.includes('ui-avatars.com') &&
+    !user.avatar.includes('photo-1534528741775');
+
+  const handleAvatarPress = () => {
+    setIsPickerVisible(true);
+  };
+
+  const handleChooseFromGallery = async () => {
+    setIsPickerVisible(false);
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.85,
+      });
+
+      if (!result.canceled && result.assets && result.assets.length > 0) {
+        setIsUploading(true);
+        await updateAvatar(result.assets[0].uri);
+        setIsUploading(false);
+      }
+    } catch (err) {
+      setIsUploading(false);
+      console.error('Gallery picker error:', err);
+      Alert.alert('Error', 'Unable to select image. Please try again.');
+    }
+  };
+
+  const handleTakePhoto = async () => {
+    setIsPickerVisible(false);
+    try {
+      const { status } = await ImagePicker.requestCameraPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert(
+          'Camera Permission Required',
+          'Please allow camera access in your system settings to capture a profile photo.'
+        );
+        return;
+      }
+
+      const result = await ImagePicker.launchCameraAsync({
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.85,
+      });
+
+      if (!result.canceled && result.assets && result.assets.length > 0) {
+        setIsUploading(true);
+        await updateAvatar(result.assets[0].uri);
+        setIsUploading(false);
+      }
+    } catch (err) {
+      setIsUploading(false);
+      console.error('Camera picker error:', err);
+      Alert.alert('Error', 'Unable to capture photo. Please try again.');
+    }
+  };
+
+  const handleRemovePhoto = async () => {
+    setIsPickerVisible(false);
+    const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(
+      user?.name || 'EH'
+    )}&background=F6F6F8&color=FF5500&bold=true`;
+    await updateAvatar(fallbackAvatar);
+  };
 
   return (
     <View style={styles.container}>
@@ -67,11 +141,10 @@ export default function ProfileScreen() {
         <View style={styles.avatarSection}>
           <TouchableOpacity
             style={styles.avatarWrapper}
-            onPress={() => {
-              if (!isLoggedIn) router.push('/(auth)/login');
-            }}
-            activeOpacity={0.85}>
-            {user?.avatar && !user.avatar.includes('ui-avatars.com') ? (
+            onPress={handleAvatarPress}
+            activeOpacity={0.85}
+            accessibilityLabel="Change profile photo">
+            {hasCustomPhoto ? (
               <Image source={{ uri: user.avatar }} style={styles.avatar} />
             ) : (
               <View style={styles.avatarCircleLarge}>
@@ -81,7 +154,11 @@ export default function ProfileScreen() {
 
             {/* Camera badge in Avex Orange */}
             <View style={styles.cameraBadge}>
-              <Feather name="camera" size={13} color={BrandColors.white} />
+              {isUploading ? (
+                <ActivityIndicator size={12} color={BrandColors.white} />
+              ) : (
+                <Feather name="camera" size={13} color={BrandColors.white} />
+              )}
             </View>
           </TouchableOpacity>
 
@@ -126,9 +203,17 @@ export default function ProfileScreen() {
           {/* Group 2: Profile & Activities */}
           <View style={styles.cardGroup}>
             <AccountRow
+              icon={<Feather name="camera" size={18} color={BrandColors.primary} />}
+              label="Change Profile Photo"
+              labelColor={BrandColors.primary}
+              iconBgColor="#FFF2EB"
+              onPress={handleAvatarPress}
+            />
+            <View style={styles.divider} />
+            <AccountRow
               icon={<Feather name="edit-3" size={18} color="#1A1A1A" />}
               label="Edit Profile"
-              onPress={() => {}}
+              onPress={() => router.push('/settings/account-management')}
             />
             <View style={styles.divider} />
             <AccountRow
@@ -201,6 +286,86 @@ export default function ProfileScreen() {
           </View>
         </ScrollView>
       </View>
+
+      {/* Profile Photo Picker Modal */}
+      <Modal
+        visible={isPickerVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setIsPickerVisible(false)}>
+        <TouchableOpacity
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setIsPickerVisible(false)}>
+          <View style={styles.modalSheet}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>Profile Photo</Text>
+            <Text style={styles.modalSubtitle}>
+              Personalize your account across the Avex app
+            </Text>
+
+            <View style={styles.modalOptions}>
+              <TouchableOpacity
+                style={styles.modalOptionBtn}
+                onPress={handleChooseFromGallery}
+                activeOpacity={0.75}>
+                <View style={styles.modalIconWrap}>
+                  <Feather name="image" size={19} color={BrandColors.primary} />
+                </View>
+                <View style={styles.modalOptionTextWrap}>
+                  <Text style={styles.modalOptionTitle}>Choose from Gallery</Text>
+                  <Text style={styles.modalOptionSub}>Select an image from your library</Text>
+                </View>
+                <Feather name="chevron-right" size={18} color="#9CA3AF" />
+              </TouchableOpacity>
+
+              <View style={styles.modalDivider} />
+
+              <TouchableOpacity
+                style={styles.modalOptionBtn}
+                onPress={handleTakePhoto}
+                activeOpacity={0.75}>
+                <View style={styles.modalIconWrap}>
+                  <Feather name="camera" size={19} color={BrandColors.primary} />
+                </View>
+                <View style={styles.modalOptionTextWrap}>
+                  <Text style={styles.modalOptionTitle}>Take Photo</Text>
+                  <Text style={styles.modalOptionSub}>Use your camera for a new photo</Text>
+                </View>
+                <Feather name="chevron-right" size={18} color="#9CA3AF" />
+              </TouchableOpacity>
+
+              {hasCustomPhoto && (
+                <>
+                  <View style={styles.modalDivider} />
+                  <TouchableOpacity
+                    style={styles.modalOptionBtn}
+                    onPress={handleRemovePhoto}
+                    activeOpacity={0.75}>
+                    <View style={[styles.modalIconWrap, { backgroundColor: '#FEE2E2' }]}>
+                      <Feather name="trash-2" size={19} color="#EF4444" />
+                    </View>
+                    <View style={styles.modalOptionTextWrap}>
+                      <Text style={[styles.modalOptionTitle, { color: '#EF4444' }]}>
+                        Remove Photo
+                      </Text>
+                      <Text style={styles.modalOptionSub}>Revert to initials avatar</Text>
+                    </View>
+                    <Feather name="chevron-right" size={18} color="#9CA3AF" />
+                  </TouchableOpacity>
+                </>
+              )}
+            </View>
+
+            <TouchableOpacity
+              style={styles.modalCancelBtn}
+              onPress={() => setIsPickerVisible(false)}
+              activeOpacity={0.85}>
+              <Text style={styles.modalCancelText}>Cancel</Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
     </View>
   );
 }
@@ -429,5 +594,91 @@ const styles = StyleSheet.create({
   divider: {
     height: 1,
     backgroundColor: '#EDEDF0',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    justifyContent: 'flex-end',
+  },
+  modalSheet: {
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    paddingHorizontal: Spacing.regular,
+    paddingTop: 12,
+    paddingBottom: Platform.select({ ios: 36, android: 24 }),
+  },
+  modalHandle: {
+    width: 38,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#E0E0E4',
+    alignSelf: 'center',
+    marginBottom: 16,
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: '#1A1A1A',
+    textAlign: 'center',
+  },
+  modalSubtitle: {
+    fontSize: 13,
+    color: '#767676',
+    textAlign: 'center',
+    marginTop: 4,
+    marginBottom: 16,
+  },
+  modalOptions: {
+    backgroundColor: BrandColors.cardGray,
+    borderRadius: 20,
+    overflow: 'hidden',
+    marginBottom: 14,
+    borderWidth: 1,
+    borderColor: '#ECECEC',
+  },
+  modalOptionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 14,
+    paddingHorizontal: Spacing.regular,
+  },
+  modalIconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#FFF2EB',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  modalOptionTextWrap: {
+    flex: 1,
+  },
+  modalOptionTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#1A1A1A',
+  },
+  modalOptionSub: {
+    fontSize: 12,
+    color: '#767676',
+    marginTop: 2,
+  },
+  modalDivider: {
+    height: 1,
+    backgroundColor: '#EDEDF0',
+  },
+  modalCancelBtn: {
+    backgroundColor: BrandColors.cardGray,
+    height: 48,
+    borderRadius: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalCancelText: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#1A1A1A',
   },
 });

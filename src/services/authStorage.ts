@@ -81,6 +81,42 @@ export async function clearSession(): Promise<void> {
 }
 
 /**
+ * Update the user's avatar image in persistent storage and active session
+ */
+export async function updateUserAvatar(avatarUri: string): Promise<User | null> {
+  try {
+    const session = await getSavedSession();
+    if (!session) return null;
+
+    const updatedUser: User = {
+      ...session,
+      avatar: avatarUri,
+    };
+
+    // Save session
+    await saveSession(updatedUser);
+
+    // Also update accounts DB
+    const rawDb = await AsyncStorage.getItem(ACCOUNTS_DB_KEY);
+    if (rawDb) {
+      const accounts: StoredAccount[] = JSON.parse(rawDb);
+      const updatedAccounts = accounts.map((acc) => {
+        if (acc.email.toLowerCase() === session.email.toLowerCase()) {
+          return { ...acc, avatar: avatarUri };
+        }
+        return acc;
+      });
+      await AsyncStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(updatedAccounts));
+    }
+
+    return updatedUser;
+  } catch (error) {
+    console.error('Failed to update avatar:', error);
+    return null;
+  }
+}
+
+/**
  * Save a newly created user account into the persistent accounts database
  */
 export async function saveNewAccount(

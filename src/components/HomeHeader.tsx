@@ -39,13 +39,18 @@ export function HomeHeader({
   const firstName = user?.name ? user.name.split(' ')[0] : 'Guest';
   const mainGreeting = getTimeGreeting();
 
+  const hasCustomPhoto =
+    !!user?.avatar &&
+    !user.avatar.includes('ui-avatars.com') &&
+    !user.avatar.includes('photo-1534528741775');
+
   return (
     <View style={styles.container}>
       <TouchableOpacity
         style={styles.profileSection}
         onPress={onProfilePress}
         activeOpacity={0.8}>
-        {user?.avatar && !user.avatar.includes('ui-avatars.com') ? (
+        {hasCustomPhoto ? (
           <Image source={{ uri: user.avatar }} style={styles.avatar} />
         ) : (
           <View style={styles.avatarCircle}>

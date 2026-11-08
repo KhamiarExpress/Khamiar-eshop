@@ -89,8 +89,26 @@ export default function AccountManagementScreen() {
           </View>
 
           {/* Section 1: Contact Information */}
-          <Text style={styles.sectionHeader}>Contact Information</Text>
+          <Text style={styles.sectionHeader}>Profile & Contact Information</Text>
           <View style={styles.cardGroup}>
+            <TouchableOpacity
+              style={styles.row}
+              onPress={() => router.push('/(tabs)/profile')}
+              activeOpacity={0.7}>
+              <View>
+                <Text style={styles.rowLabel}>Profile Photo</Text>
+                <Text style={styles.rowSubLabel}>Manage your account avatar</Text>
+              </View>
+              <View style={styles.rowRight}>
+                <Text style={[styles.badgeText, { color: BrandColors.primary }]}>
+                  Change
+                </Text>
+                <Feather name="chevron-right" size={18} color="#9CA3AF" />
+              </View>
+            </TouchableOpacity>
+
+            <View style={styles.divider} />
+
             <TouchableOpacity style={styles.row} activeOpacity={0.7}>
               <View>
                 <Text style={styles.rowLabel}>Email</Text>

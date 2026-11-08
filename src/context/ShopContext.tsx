@@ -4,6 +4,7 @@ import {
   getSavedSession,
   saveNewAccount,
   authenticateAccount,
+  updateUserAvatar,
   clearSession,
 } from '@/services/authStorage';
 
@@ -38,6 +39,7 @@ interface ShopContextType {
   login: (email: string, password?: string, name?: string) => Promise<User>;
   signup: (name: string, email: string, password?: string) => Promise<User>;
   logout: () => Promise<void>;
+  updateAvatar: (avatarUri: string) => Promise<User | null>;
 }
 
 const ShopContext = createContext<ShopContextType | undefined>(undefined);
@@ -89,6 +91,19 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
   const logout = async () => {
     await clearSession();
     setUser(null);
+  };
+
+  const updateAvatar = async (avatarUri: string) => {
+    const updated = await updateUserAvatar(avatarUri);
+    if (updated) {
+      setUser(updated);
+      return updated;
+    }
+    const nextUser: User = user
+      ? { ...user, avatar: avatarUri }
+      : { name: 'User', email: '', avatar: avatarUri, isLoggedIn: true };
+    setUser(nextUser);
+    return nextUser;
   };
 
   const toggleWishlist = (productId: string) => {
@@ -159,6 +174,7 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
         login,
         signup,
         logout,
+        updateAvatar,
       }}>
       {children}
     </ShopContext.Provider>
