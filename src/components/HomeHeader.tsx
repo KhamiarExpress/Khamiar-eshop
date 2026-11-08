@@ -11,6 +11,15 @@ interface HomeHeaderProps {
   onProfilePress?: () => void;
 }
 
+function getInitials(name?: string): string {
+  if (!name) return 'EH';
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return name.slice(0, 2).toUpperCase();
+}
+
 function getTimeGreeting(): string {
   const hour = new Date().getHours();
   if (hour < 12) return 'Good Morning';
@@ -36,11 +45,11 @@ export function HomeHeader({
         style={styles.profileSection}
         onPress={onProfilePress}
         activeOpacity={0.8}>
-        {user?.avatar ? (
+        {user?.avatar && !user.avatar.includes('ui-avatars.com') ? (
           <Image source={{ uri: user.avatar }} style={styles.avatar} />
         ) : (
-          <View style={styles.avatarPlaceholder}>
-            <Ionicons name="person" size={22} color={BrandColors.primary} />
+          <View style={styles.avatarCircle}>
+            <Text style={styles.initialsText}>{getInitials(user?.name)}</Text>
           </View>
         )}
 
@@ -99,15 +108,21 @@ const styles = StyleSheet.create({
     borderColor: BrandColors.border,
     backgroundColor: '#ECECEC',
   },
-  avatarPlaceholder: {
+  avatarCircle: {
     width: 44,
     height: 44,
     borderRadius: 22,
     borderWidth: 1.5,
-    borderColor: '#ECECEC',
-    backgroundColor: '#FFF2EB',
+    borderColor: '#E5E7EB',
+    backgroundColor: BrandColors.cardGray,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  initialsText: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: BrandColors.primary,
+    letterSpacing: 0.5,
   },
   greetingContainer: {
     justifyContent: 'center',

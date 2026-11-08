@@ -15,6 +15,15 @@ import { Feather, Ionicons } from '@expo/vector-icons';
 import { BrandColors, Spacing, Shadows } from '@/constants/theme';
 import { useShop } from '@/context/ShopContext';
 
+function getInitials(name?: string): string {
+  if (!name) return 'EH';
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return name.slice(0, 2).toUpperCase();
+}
+
 export default function ProfileScreen() {
   const router = useRouter();
   const { user, logout } = useShop();
@@ -62,11 +71,11 @@ export default function ProfileScreen() {
               if (!isLoggedIn) router.push('/(auth)/login');
             }}
             activeOpacity={0.85}>
-            {user?.avatar ? (
+            {user?.avatar && !user.avatar.includes('ui-avatars.com') ? (
               <Image source={{ uri: user.avatar }} style={styles.avatar} />
             ) : (
-              <View style={styles.avatarPlaceholder}>
-                <Ionicons name="person" size={36} color={BrandColors.primary} />
+              <View style={styles.avatarCircleLarge}>
+                <Text style={styles.initialsTextLarge}>{getInitials(user?.name)}</Text>
               </View>
             )}
 
@@ -298,15 +307,21 @@ const styles = StyleSheet.create({
     borderColor: '#FFFFFF',
     backgroundColor: '#ECECEC',
   },
-  avatarPlaceholder: {
+  avatarCircleLarge: {
     width: 84,
     height: 84,
     borderRadius: 42,
     borderWidth: 3,
     borderColor: '#FFFFFF',
-    backgroundColor: '#FFF2EB',
+    backgroundColor: BrandColors.cardGray,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  initialsTextLarge: {
+    fontSize: 28,
+    fontWeight: '800',
+    color: BrandColors.primary,
+    letterSpacing: 0.8,
   },
   cameraBadge: {
     position: 'absolute',

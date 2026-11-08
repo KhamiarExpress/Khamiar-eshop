@@ -44,6 +44,13 @@ export async function getSavedSession(): Promise<User | null> {
     const raw = await AsyncStorage.getItem(SESSION_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as User;
+    if (parsed && parsed.avatar && parsed.avatar.includes('background=FF5500')) {
+      parsed.avatar = parsed.avatar.replace(
+        'background=FF5500&color=FFFFFF',
+        'background=F6F6F8&color=FF5500'
+      );
+      await AsyncStorage.setItem(SESSION_KEY, JSON.stringify(parsed));
+    }
     return parsed;
   } catch (error) {
     console.error('Failed to load user session:', error);
@@ -84,7 +91,7 @@ export async function saveNewAccount(
   try {
     // Generate avatar URL from user's initials or Dicebear avatar
     const encodedName = encodeURIComponent(name.trim());
-    const avatar = `https://ui-avatars.com/api/?name=${encodedName}&background=FF5500&color=FFFFFF&bold=true&size=256`;
+    const avatar = `https://ui-avatars.com/api/?name=${encodedName}&background=F6F6F8&color=FF5500&bold=true&size=256`;
 
     const newAccount: StoredAccount = {
       name: name.trim(),
@@ -127,7 +134,7 @@ export async function saveNewAccount(
     const fallbackUser: User = {
       name: name.trim(),
       email: email.trim(),
-      avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(name.trim())}&background=FF5500&color=FFFFFF&bold=true`,
+      avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(name.trim())}&background=F6F6F8&color=FF5500&bold=true`,
       isLoggedIn: true,
     };
     await saveSession(fallbackUser);
@@ -172,7 +179,7 @@ export async function authenticateAccount(
     const fallbackUser: User = {
       name: defaultName.charAt(0).toUpperCase() + defaultName.slice(1),
       email: email.trim(),
-      avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(defaultName)}&background=FF5500&color=FFFFFF`,
+      avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(defaultName)}&background=F6F6F8&color=FF5500`,
       isLoggedIn: true,
     };
     await saveSession(fallbackUser);
