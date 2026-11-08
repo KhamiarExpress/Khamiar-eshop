@@ -17,7 +17,10 @@ export function ProductCard({
   onToggleFavorite,
   onPress,
 }: ProductCardProps) {
-  const is1111Sale = product.badgeText === '11.11 Sale';
+  const hasSaleRibbon =
+    product.badgeText === 'Avex Deal' ||
+    product.badgeText === '11.11 Sale' ||
+    product.badgeText === 'SuperDeal';
   const isChoice = product.badgeText === 'Choice';
 
   return (
@@ -33,10 +36,12 @@ export function ProductCard({
           resizeMode="cover"
         />
 
-        {/* 11.11 Sale Ribbon at bottom of image */}
-        {is1111Sale && (
+        {/* Orange Brand Ribbon at bottom of image */}
+        {hasSaleRibbon && (
           <View style={styles.saleRibbon}>
-            <Text style={styles.saleRibbonText}>11.11 Sale</Text>
+            <Text style={styles.saleRibbonText}>
+              {product.badgeText === '11.11 Sale' ? 'Avex Deal' : product.badgeText}
+            </Text>
           </View>
         )}
 
@@ -95,7 +100,7 @@ export function ProductCard({
                 <Feather
                   name="arrow-down"
                   size={9}
-                  color="#E11D48"
+                  color={BrandColors.primary}
                   style={{ marginRight: 2 }}
                 />
               )}
@@ -158,7 +163,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: '#FF2442',
+    backgroundColor: BrandColors.primary,
     paddingVertical: 2,
     alignItems: 'center',
     justifyContent: 'center',
@@ -252,19 +257,19 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   voucherTagDiscount: {
-    backgroundColor: '#FFF1F2',
+    backgroundColor: '#FFF2EB',
     borderWidth: 0.5,
-    borderColor: '#FECDD3',
+    borderColor: '#FFD9C6',
   },
   voucherTagOffer: {
-    backgroundColor: '#FFF1F2',
+    backgroundColor: '#FFF2EB',
     borderWidth: 0.5,
-    borderColor: '#FDA4AF',
+    borderColor: '#FFD9C6',
   },
   percentBadge: {
     fontSize: 8.5,
     fontWeight: '800',
-    color: '#E11D48',
+    color: BrandColors.primary,
     marginRight: 2,
   },
   voucherText: {
@@ -272,10 +277,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   voucherTextDiscount: {
-    color: '#E11D48',
+    color: BrandColors.primary,
   },
   voucherTextOffer: {
-    color: '#E11D48',
+    color: BrandColors.primary,
   },
   priceRow: {
     flexDirection: 'row',

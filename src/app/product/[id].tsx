@@ -125,9 +125,13 @@ export default function ProductDetailsScreen() {
                   <Text style={styles.choiceBadgeText}>Choice</Text>
                 </View>
               )}
-              {product.badgeText === '11.11 Sale' && (
+              {(product.badgeText === 'Avex Deal' ||
+                product.badgeText === '11.11 Sale' ||
+                product.badgeText === 'SuperDeal') && (
                 <View style={styles.saleBadge}>
-                  <Text style={styles.saleBadgeText}>11.11 Sale</Text>
+                  <Text style={styles.saleBadgeText}>
+                    {product.badgeText === '11.11 Sale' ? 'Avex Deal' : product.badgeText}
+                  </Text>
                 </View>
               )}
               <Text style={styles.productTitle}>{product.name}</Text>
@@ -194,7 +198,7 @@ export default function ProductDetailsScreen() {
           {product.voucherText && (
             <View style={styles.voucherRow}>
               <View style={styles.voucherChip}>
-                <Ionicons name="pricetag" size={11} color="#E11D48" style={{ marginRight: 4 }} />
+                <Ionicons name="pricetag" size={11} color={BrandColors.primary} style={{ marginRight: 4 }} />
                 <Text style={styles.voucherChipText}>{product.voucherText}</Text>
               </View>
             </View>
@@ -434,7 +438,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   saleBadge: {
-    backgroundColor: '#FF2442',
+    backgroundColor: BrandColors.primary,
     paddingHorizontal: 6,
     paddingVertical: 2.5,
     borderRadius: 4,
@@ -505,7 +509,7 @@ const styles = StyleSheet.create({
     textDecorationLine: 'line-through',
   },
   discountPill: {
-    backgroundColor: '#FF4D4F',
+    backgroundColor: BrandColors.primary,
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 6,
@@ -522,9 +526,9 @@ const styles = StyleSheet.create({
   voucherChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFF1F2',
+    backgroundColor: '#FFF2EB',
     borderWidth: 1,
-    borderColor: '#FECDD3',
+    borderColor: '#FFD9C6',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
@@ -532,7 +536,7 @@ const styles = StyleSheet.create({
   voucherChipText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#E11D48',
+    color: BrandColors.primary,
   },
   stepperContainer: {
     flexDirection: 'row',

@@ -7,7 +7,7 @@ export interface Product {
   originalPrice?: number;
   discountPercent?: number;
   soldCount?: string;
-  badgeText?: 'Choice' | '11.11 Sale' | 'SuperDeal' | 'Hot';
+  badgeText?: 'Choice' | 'Avex Deal' | 'SuperDeal' | 'Hot' | '11.11 Sale';
   voucherText?: string;
   rating: number;
   reviewsCount: number;
@@ -196,7 +196,7 @@ export const PRODUCTS: Product[] = [
     originalPrice: 39500,
     discountPercent: 67,
     soldCount: '50K+ sold',
-    badgeText: '11.11 Sale',
+    badgeText: 'Avex Deal',
     voucherText: 'Sale -67%',
     rating: 4.9,
     reviewsCount: 1250,
@@ -223,7 +223,7 @@ export const PRODUCTS: Product[] = [
     originalPrice: 5200,
     discountPercent: 60,
     soldCount: '264 sold',
-    badgeText: '11.11 Sale',
+    badgeText: 'Avex Deal',
     voucherText: 'Sale -60%',
     rating: 4.6,
     reviewsCount: 26,
@@ -337,7 +337,7 @@ export const PRODUCTS: Product[] = [
     originalPrice: 110000,
     discountPercent: 50,
     soldCount: '890 sold',
-    badgeText: '11.11 Sale',
+    badgeText: 'Avex Deal',
     voucherText: 'Sale -50%',
     rating: 4.7,
     reviewsCount: 89,
