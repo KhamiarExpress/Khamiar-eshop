@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
 import { Feather, Ionicons } from '@expo/vector-icons';
-import { BrandColors, Shadows } from '@/constants/theme';
+import { BrandColors, BorderRadius, Shadows } from '@/constants/theme';
 import { Product, formatTSh } from '@/data/mockData';
 
 interface ProductCardProps {
@@ -136,17 +136,17 @@ export function ProductCard({
 const styles = StyleSheet.create({
   card: {
     flex: 1,
-    backgroundColor: BrandColors.white,
-    borderRadius: 12,
+    backgroundColor: BrandColors.cardGray,
+    borderRadius: BorderRadius.lg,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#ECECEF',
+    borderColor: '#EAEAEF',
     ...Shadows.soft,
   },
   imageContainer: {
     width: '100%',
     height: 120,
-    backgroundColor: '#F5F5F7',
+    backgroundColor: BrandColors.cardGray,
     position: 'relative',
   },
   productImage: {
