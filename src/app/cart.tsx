@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -6,17 +6,22 @@ import {
   StyleSheet,
   TouchableOpacity,
   Image,
+  ActivityIndicator,
+  Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
+import * as Network from 'expo-network';
 import { BrandColors, BorderRadius, Spacing, Shadows } from '@/constants/theme';
+import { EmptyState } from '@/components/EmptyState';
 import { useShop } from '@/context/ShopContext';
 import { formatTSh } from '@/data/mockData';
 
 export default function CartScreen() {
   const router = useRouter();
-  const { cart, removeFromCart, updateQuantity, cartTotal } = useShop();
+  const { cart, removeFromCart, updateQuantity, clearCart, cartTotal } = useShop();
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
 
   const shippingCost = cart.length > 0 ? 0 : 0; // Free shipping promo
   const totalWithShipping = cartTotal + shippingCost;
@@ -27,6 +32,39 @@ export default function CartScreen() {
     } else {
       router.replace('/(tabs)');
     }
+  };
+
+  const handleCheckout = async () => {
+    setIsCheckingOut(true);
+    try {
+      const netState = await Network.getNetworkStateAsync();
+      if (netState.isConnected === false || netState.isInternetReachable === false) {
+        Alert.alert(
+          'Offline',
+          'Cannot complete checkout while offline. Please reconnect to the internet and try again.',
+          [{ text: 'OK' }]
+        );
+        setIsCheckingOut(false);
+        return;
+      }
+    } catch {
+      // If check fails, proceed gracefully
+    }
+
+    setTimeout(() => {
+      setIsCheckingOut(false);
+      clearCart();
+      Alert.alert(
+        'Order Confirmed! 🎉',
+        `Your order of ${formatTSh(totalWithShipping)} has been received and is being prepared for Avex Express delivery.`,
+        [
+          {
+            text: 'Continue Shopping',
+            onPress: () => router.replace('/(tabs)/shop'),
+          },
+        ]
+      );
+    }, 1200);
   };
 
   return (
@@ -45,19 +83,14 @@ export default function CartScreen() {
       </View>
 
       {cart.length === 0 ? (
-        <View style={styles.emptyContainer}>
-          <Feather name="shopping-bag" size={64} color={BrandColors.mutedText} />
-          <Text style={styles.emptyTitle}>Your cart is empty</Text>
-          <Text style={styles.emptySubtitle}>
-            Explore our collections and add your favorite items!
-          </Text>
-          <TouchableOpacity
-            style={styles.shopNowBtn}
-            onPress={() => router.push('/(tabs)/shop')}
-            activeOpacity={0.85}>
-            <Text style={styles.shopNowBtnText}>Start Shopping</Text>
-          </TouchableOpacity>
-        </View>
+        <EmptyState
+          icon="shopping-bag"
+          title="Your cart is empty"
+          subtitle="Explore our collections, discover trending flash deals, and add your favorite items!"
+          actionText="Start Shopping"
+          onAction={() => router.push('/(tabs)/shop')}
+          containerStyle={{ flex: 1 }}
+        />
       ) : (
         <>
           <ScrollView
@@ -168,8 +201,19 @@ export default function CartScreen() {
               <Text style={styles.checkoutAmount}>{formatTSh(totalWithShipping)}</Text>
             </View>
 
-            <TouchableOpacity style={styles.checkoutButton} activeOpacity={0.88}>
-              <Text style={styles.checkoutButtonText}>Proceed to Checkout</Text>
+            <TouchableOpacity
+              style={[styles.checkoutButton, isCheckingOut && styles.checkoutButtonDisabled]}
+              onPress={handleCheckout}
+              disabled={isCheckingOut}
+              activeOpacity={0.88}>
+              {isCheckingOut ? (
+                <View style={styles.checkoutLoadingRow}>
+                  <ActivityIndicator size="small" color={BrandColors.white} />
+                  <Text style={styles.checkoutButtonText}>Processing...</Text>
+                </View>
+              ) : (
+                <Text style={styles.checkoutButtonText}>Proceed to Checkout</Text>
+              )}
             </TouchableOpacity>
           </View>
         </>
@@ -402,6 +446,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     ...Shadows.primaryBtn,
+  },
+  checkoutButtonDisabled: {
+    opacity: 0.75,
+  },
+  checkoutLoadingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   checkoutButtonText: {
     color: BrandColors.white,

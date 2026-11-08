@@ -5,12 +5,15 @@ import {
   ScrollView,
   StyleSheet,
   TouchableOpacity,
+  RefreshControl,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BrandColors, BorderRadius, Spacing } from '@/constants/theme';
 import { SearchBar } from '@/components/SearchBar';
 import { ProductCard } from '@/components/ProductCard';
+import { EmptyState } from '@/components/EmptyState';
+import { ProductGridSkeleton } from '@/components/ProductCardSkeleton';
 import { useShop } from '@/context/ShopContext';
 import { Product } from '@/data/mockData';
 
@@ -20,6 +23,14 @@ export default function SearchScreen() {
   const router = useRouter();
   const { products, wishlist, toggleWishlist } = useShop();
   const [query, setQuery] = useState('');
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const onRefresh = () => {
+    setIsRefreshing(true);
+    setTimeout(() => {
+      setIsRefreshing(false);
+    }, 700);
+  };
 
   const searchResults = query.trim()
     ? products.filter(
@@ -50,7 +61,15 @@ export default function SearchScreen() {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}>
+        contentContainerStyle={styles.scrollContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={onRefresh}
+            tintColor={BrandColors.primary}
+            colors={[BrandColors.primary]}
+          />
+        }>
         {/* Popular Tags */}
         <View style={styles.tagsContainer}>
           <Text style={styles.tagsHeading}>Popular Searches</Text>
@@ -78,22 +97,36 @@ export default function SearchScreen() {
 
         {/* Results */}
         <View style={styles.resultsSection}>
-          <Text style={styles.resultsCount}>
-            {searchResults.length} {searchResults.length === 1 ? 'item' : 'items'} found
-          </Text>
+          {isRefreshing ? (
+            <ProductGridSkeleton count={4} />
+          ) : searchResults.length === 0 ? (
+            <EmptyState
+              icon="search"
+              title={`No results for "${query}"`}
+              subtitle="We couldn't find any products matching your search term. Check your spelling or try searching for another style or brand."
+              actionText="Clear Search"
+              onAction={() => setQuery('')}
+            />
+          ) : (
+            <>
+              <Text style={styles.resultsCount}>
+                {searchResults.length} {searchResults.length === 1 ? 'item' : 'items'} found
+              </Text>
 
-          <View style={styles.grid}>
-            {searchResults.map((product) => (
-              <View key={product.id} style={styles.gridItem}>
-                <ProductCard
-                  product={product}
-                  isFavorite={wishlist.includes(product.id)}
-                  onToggleFavorite={toggleWishlist}
-                  onPress={handleProductPress}
-                />
+              <View style={styles.grid}>
+                {searchResults.map((product) => (
+                  <View key={product.id} style={styles.gridItem}>
+                    <ProductCard
+                      product={product}
+                      isFavorite={wishlist.includes(product.id)}
+                      onToggleFavorite={toggleWishlist}
+                      onPress={handleProductPress}
+                    />
+                  </View>
+                ))}
               </View>
-            ))}
-          </View>
+            </>
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>

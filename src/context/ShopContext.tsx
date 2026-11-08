@@ -32,6 +32,7 @@ interface ShopContextType {
   addToCart: (product: Product, size: string, color: string, quantity: number) => void;
   removeFromCart: (productId: string, size: string, color: string) => void;
   updateQuantity: (productId: string, size: string, color: string, delta: number) => void;
+  clearCart: () => void;
   cartCount: number;
   cartTotal: number;
   login: (email: string, password?: string, name?: string) => Promise<User>;
@@ -134,6 +135,8 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
     );
   };
 
+  const clearCart = () => setCart([]);
+
   const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
   const cartTotal = cart.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
 
@@ -150,6 +153,7 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
         addToCart,
         removeFromCart,
         updateQuantity,
+        clearCart,
         cartCount,
         cartTotal,
         login,

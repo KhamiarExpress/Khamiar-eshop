@@ -5,6 +5,7 @@ import {
   ScrollView,
   StyleSheet,
   TouchableOpacity,
+  RefreshControl,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,6 +16,8 @@ import { SearchBar } from '@/components/SearchBar';
 import { PromoBanner } from '@/components/PromoBanner';
 import { CategoryList } from '@/components/CategoryList';
 import { ProductCard } from '@/components/ProductCard';
+import { EmptyState } from '@/components/EmptyState';
+import { ProductGridSkeleton } from '@/components/ProductCardSkeleton';
 import { useShop } from '@/context/ShopContext';
 import { CategoryItem, Product } from '@/data/mockData';
 
@@ -22,6 +25,14 @@ export default function HomeScreen() {
   const router = useRouter();
   const { products, wishlist, toggleWishlist, cartCount } = useShop();
   const [searchQuery, setSearchQuery] = useState('');
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const onRefresh = () => {
+    setIsRefreshing(true);
+    setTimeout(() => {
+      setIsRefreshing(false);
+    }, 700);
+  };
 
   const filteredProducts = products.filter(
     (p) =>
@@ -44,7 +55,15 @@ export default function HomeScreen() {
     <SafeAreaView edges={['top']} style={styles.safeContainer}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}>
+        contentContainerStyle={styles.scrollContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={onRefresh}
+            tintColor={BrandColors.primary}
+            colors={[BrandColors.primary]}
+          />
+        }>
         {/* Top Header */}
         <HomeHeader
           cartCount={cartCount}
@@ -91,18 +110,30 @@ export default function HomeScreen() {
           </View>
 
           {/* 2-Column Product Grid */}
-          <View style={styles.gridContainer}>
-            {filteredProducts.map((product) => (
-              <View key={product.id} style={styles.gridItem}>
-                <ProductCard
-                  product={product}
-                  isFavorite={wishlist.includes(product.id)}
-                  onToggleFavorite={toggleWishlist}
-                  onPress={handleProductPress}
-                />
-              </View>
-            ))}
-          </View>
+          {isRefreshing ? (
+            <ProductGridSkeleton count={4} />
+          ) : filteredProducts.length === 0 ? (
+            <EmptyState
+              icon="search"
+              title="No products found"
+              subtitle={`We couldn't find any products matching "${searchQuery}".`}
+              actionText="Clear Search"
+              onAction={() => setSearchQuery('')}
+            />
+          ) : (
+            <View style={styles.gridContainer}>
+              {filteredProducts.map((product) => (
+                <View key={product.id} style={styles.gridItem}>
+                  <ProductCard
+                    product={product}
+                    isFavorite={wishlist.includes(product.id)}
+                    onToggleFavorite={toggleWishlist}
+                    onPress={handleProductPress}
+                  />
+                </View>
+              ))}
+            </View>
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>

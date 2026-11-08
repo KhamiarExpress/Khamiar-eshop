@@ -5,11 +5,14 @@ import {
   ScrollView,
   StyleSheet,
   TouchableOpacity,
+  RefreshControl,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BrandColors, BorderRadius, Spacing } from '@/constants/theme';
 import { ProductCard } from '@/components/ProductCard';
+import { EmptyState } from '@/components/EmptyState';
+import { ProductGridSkeleton } from '@/components/ProductCardSkeleton';
 import { useShop } from '@/context/ShopContext';
 import { CATEGORIES, Product } from '@/data/mockData';
 
@@ -18,9 +21,18 @@ export default function ShopScreen() {
   const params = useLocalSearchParams<{ category?: string }>();
   const { products, wishlist, toggleWishlist } = useShop();
 
-  const [selectedCategory, setSelectedCategory] = useState<string>(
-    params.category || 'All'
-  );
+  const [categoryOverride, setCategoryOverride] = useState<string | null>(null);
+  const selectedCategory = categoryOverride ?? (params.category || 'All');
+  const setSelectedCategory = (cat: string) => setCategoryOverride(cat);
+
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const onRefresh = () => {
+    setIsRefreshing(true);
+    setTimeout(() => {
+      setIsRefreshing(false);
+    }, 700);
+  };
 
   const filteredProducts =
     selectedCategory === 'All'
@@ -90,19 +102,39 @@ export default function ShopScreen() {
       {/* Products Grid */}
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}>
-        <View style={styles.grid}>
-          {filteredProducts.map((product) => (
-            <View key={product.id} style={styles.gridItem}>
-              <ProductCard
-                product={product}
-                isFavorite={wishlist.includes(product.id)}
-                onToggleFavorite={toggleWishlist}
-                onPress={handleProductPress}
-              />
-            </View>
-          ))}
-        </View>
+        contentContainerStyle={styles.scrollContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={onRefresh}
+            tintColor={BrandColors.primary}
+            colors={[BrandColors.primary]}
+          />
+        }>
+        {isRefreshing ? (
+          <ProductGridSkeleton count={4} />
+        ) : filteredProducts.length === 0 ? (
+          <EmptyState
+            icon="tag"
+            title={`No products in "${selectedCategory}"`}
+            subtitle="We don't have any items listed under this category right now. Try exploring our other categories or check back soon!"
+            actionText="Show All Products"
+            onAction={() => setSelectedCategory('All')}
+          />
+        ) : (
+          <View style={styles.grid}>
+            {filteredProducts.map((product) => (
+              <View key={product.id} style={styles.gridItem}>
+                <ProductCard
+                  product={product}
+                  isFavorite={wishlist.includes(product.id)}
+                  onToggleFavorite={toggleWishlist}
+                  onPress={handleProductPress}
+                />
+              </View>
+            ))}
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );

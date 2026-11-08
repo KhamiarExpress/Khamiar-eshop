@@ -3,6 +3,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { ShopProvider } from '@/context/ShopContext';
+import { OfflineNotice } from '@/components/OfflineNotice';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -14,6 +15,7 @@ export default function RootLayout() {
   return (
     <ShopProvider>
       <StatusBar style="dark" />
+      <OfflineNotice />
       <Stack
         screenOptions={{
           headerShown: false,
