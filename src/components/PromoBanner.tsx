@@ -66,10 +66,10 @@ export function PromoBanner({ onPress }: PromoBannerProps) {
       <View style={[styles.slideWrapper, { width: bannerWidth }]}>
         <LinearGradient
           colors={item.gradient}
-          start={{ x: 0, y: 0.2 }}
+          start={{ x: 0, y: 0.1 }}
           end={{ x: 1, y: 0.9 }}
           style={styles.container}>
-          {/* Subtle decorative background glow circles */}
+          {/* Subtle decorative background ambient glow */}
           <View style={styles.bubbleLarge} />
           <View style={styles.bubbleSmall} />
 
@@ -86,17 +86,11 @@ export function PromoBanner({ onPress }: PromoBannerProps) {
               style={styles.shopNowButton}
               onPress={() => onPress?.(item)}
               activeOpacity={0.85}>
-              <Text
-                style={[
-                  styles.shopNowText,
-                  { color: item.buttonColor || BrandColors.heading },
-                ]}>
-                {item.buttonText}
-              </Text>
+              <Text style={styles.shopNowText}>{item.buttonText}</Text>
               <Feather
                 name="arrow-right"
                 size={13}
-                color={item.buttonColor || BrandColors.primary}
+                color={BrandColors.white}
                 style={{ marginLeft: 4 }}
               />
             </TouchableOpacity>
@@ -180,13 +174,16 @@ const styles = StyleSheet.create({
     minHeight: 148,
     overflow: 'hidden',
     position: 'relative',
+    backgroundColor: BrandColors.cardGray,
+    borderWidth: 1,
+    borderColor: '#ECECEF',
   },
   bubbleLarge: {
     position: 'absolute',
     width: 170,
     height: 170,
     borderRadius: 85,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: 'rgba(0, 0, 0, 0.025)',
     top: -45,
     right: 45,
   },
@@ -195,7 +192,7 @@ const styles = StyleSheet.create({
     width: 95,
     height: 95,
     borderRadius: 47.5,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: 'rgba(0, 0, 0, 0.015)',
     bottom: -20,
     left: 75,
   },
@@ -206,7 +203,9 @@ const styles = StyleSheet.create({
     paddingRight: Spacing.small,
   },
   tagBadge: {
-    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    backgroundColor: BrandColors.white,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
     paddingHorizontal: 8,
     paddingVertical: 2.5,
     borderRadius: BorderRadius.full,
@@ -214,7 +213,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   tagText: {
-    color: BrandColors.white,
+    color: BrandColors.primary,
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 0.3,
@@ -223,34 +222,35 @@ const styles = StyleSheet.create({
   headline: {
     fontSize: 17,
     fontWeight: '800',
-    color: BrandColors.white,
+    color: BrandColors.heading,
     lineHeight: 22,
     marginBottom: Spacing.small + 2,
     letterSpacing: -0.3,
   },
   shopNowButton: {
-    backgroundColor: BrandColors.white,
+    backgroundColor: BrandColors.primary,
     paddingHorizontal: Spacing.regular,
     paddingVertical: 7,
     borderRadius: BorderRadius.full,
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    ...Shadows.soft,
+    ...Shadows.primaryBtn,
   },
   shopNowText: {
     fontSize: 12.5,
     fontWeight: '700',
-    color: BrandColors.heading,
+    color: BrandColors.white,
   },
   imageContainer: {
     width: 115,
     height: 115,
     borderRadius: BorderRadius.lg,
     overflow: 'hidden',
-    borderWidth: 2,
-    borderColor: 'rgba(255, 255, 255, 0.35)',
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    backgroundColor: BrandColors.white,
+    ...Shadows.soft,
   },
   bannerImage: {
     width: '100%',
@@ -271,10 +271,10 @@ const styles = StyleSheet.create({
     width: 6,
     height: 5,
     borderRadius: 2.5,
-    backgroundColor: 'rgba(255, 255, 255, 0.4)',
+    backgroundColor: '#D1D5DB',
   },
   paginationDotActive: {
     width: 18,
-    backgroundColor: BrandColors.white,
+    backgroundColor: BrandColors.primary,
   },
 });
