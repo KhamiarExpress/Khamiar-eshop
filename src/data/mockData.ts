@@ -41,12 +41,57 @@ export const USER_PROFILE = {
   unreadNotifications: 2,
 };
 
-export const PROMO_BANNER = {
-  headline: 'Enjoy up to\n40% off in our\nspecial sale!',
-  buttonText: 'Shop Now',
-  image: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=600&q=80',
-  tag: 'Special Offer',
-};
+export interface PromoBannerItem {
+  id: string;
+  tag: string;
+  headline: string;
+  buttonText: string;
+  image: string;
+  gradient: [string, string];
+  targetRoute?: string;
+}
+
+export const PROMO_BANNERS: PromoBannerItem[] = [
+  {
+    id: 'promo-1',
+    tag: 'Special Offer',
+    headline: 'Enjoy up to\n40% off in our\nspecial sale!',
+    buttonText: 'Shop Now',
+    image: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=600&q=80',
+    gradient: ['#FF5500', '#FF7728'],
+    targetRoute: '/(tabs)/shop',
+  },
+  {
+    id: 'promo-2',
+    tag: 'Avex Mega Deal',
+    headline: 'Mega Discount!\nSave up to 65%\non electronics',
+    buttonText: 'Grab Deals',
+    image: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=600&q=80',
+    gradient: ['#E04700', '#FF5500'],
+    targetRoute: '/product/prod-sony',
+  },
+  {
+    id: 'promo-3',
+    tag: 'Exclusive Voucher',
+    headline: 'Get TSh 10,000\noff your first\norder today!',
+    buttonText: 'Claim Voucher',
+    image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80',
+    gradient: ['#FF5500', '#FFA043'],
+    targetRoute: '/(tabs)/shop',
+  },
+  {
+    id: 'promo-4',
+    tag: 'Free Express Delivery',
+    headline: 'Free Shipping +\n50% OFF trending\nfashion styles!',
+    buttonText: 'Explore Now',
+    image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=600&q=80',
+    gradient: ['#D64000', '#FF6600'],
+    targetRoute: '/(tabs)/shop',
+  },
+];
+
+// Backwards compatibility export
+export const PROMO_BANNER = PROMO_BANNERS[0];
 
 export const CATEGORIES: CategoryItem[] = [
   {

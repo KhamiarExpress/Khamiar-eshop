@@ -60,8 +60,16 @@ export default function HomeScreen() {
           onFilterPress={() => router.push('/(tabs)/search')}
         />
 
-        {/* Promo Hero Banner */}
-        <PromoBanner onPress={() => router.push('/product/prod-1')} />
+        {/* Promo Hero Banner Carousel */}
+        <PromoBanner
+          onPress={(item) => {
+            if (item?.targetRoute) {
+              router.push(item.targetRoute as any);
+            } else {
+              router.push('/(tabs)/shop');
+            }
+          }}
+        />
 
         {/* Horizontal Category List */}
         <CategoryList
