@@ -13,9 +13,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import { BrandColors, Spacing } from '@/constants/theme';
+import { useSafeBack } from '@/hooks/useSafeBack';
 
 export default function SensitiveContentScreen() {
   const router = useRouter();
+  const goBack = useSafeBack('/settings');
 
   const [filterLevel, setFilterLevel] = useState<'standard' | 'less' | 'strict'>('standard');
   const [blurThumbnails, setBlurThumbnails] = useState(true);
@@ -29,7 +31,7 @@ export default function SensitiveContentScreen() {
         <View style={styles.headerRow}>
           <TouchableOpacity
             style={styles.headerCircleBtn}
-            onPress={() => router.back()}
+            onPress={goBack}
             activeOpacity={0.8}
             accessibilityLabel="Go back">
             <Feather name="chevron-left" size={22} color={BrandColors.white} />

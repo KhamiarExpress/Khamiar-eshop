@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import { BrandColors, Spacing } from '@/constants/theme';
+import { useSafeBack } from '@/hooks/useSafeBack';
 
 interface FAQItem {
   id: number;
@@ -49,6 +50,7 @@ const FAQS: FAQItem[] = [
 
 export default function HelpSupportScreen() {
   const router = useRouter();
+  const goBack = useSafeBack('/settings');
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedId, setExpandedId] = useState<number | null>(1);
 
@@ -71,7 +73,7 @@ export default function HelpSupportScreen() {
         <View style={styles.headerRow}>
           <TouchableOpacity
             style={styles.headerCircleBtn}
-            onPress={() => router.back()}
+            onPress={goBack}
             activeOpacity={0.8}
             accessibilityLabel="Go back">
             <Feather name="chevron-left" size={22} color={BrandColors.white} />

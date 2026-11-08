@@ -44,6 +44,14 @@ export default function SignUpScreen() {
     isPasswordLengthValid &&
     password === retypePassword;
 
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(tabs)');
+    }
+  };
+
   const handleSignUp = async () => {
     setHasAttemptedSubmit(true);
     if (!isFormValid) {
@@ -81,7 +89,7 @@ export default function SignUpScreen() {
           <View style={styles.headerRow}>
             <TouchableOpacity
               style={styles.backButton}
-              onPress={() => router.back()}
+              onPress={handleBack}
               activeOpacity={0.8}
               accessibilityLabel="Go back">
               <Feather name="chevron-left" size={24} color={BrandColors.heading} />

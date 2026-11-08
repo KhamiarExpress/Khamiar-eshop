@@ -48,13 +48,21 @@ export default function ProductDetailsScreen() {
     setTimeout(() => setIsAdded(false), 2000);
   };
 
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(tabs)');
+    }
+  };
+
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.safeContainer}>
       {/* Top Header */}
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.iconCircle}
-          onPress={() => router.back()}
+          onPress={handleBack}
           activeOpacity={0.8}
           accessibilityLabel="Go back">
           <Feather name="arrow-left" size={20} color={BrandColors.heading} />

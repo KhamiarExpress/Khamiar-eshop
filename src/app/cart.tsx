@@ -21,13 +21,21 @@ export default function CartScreen() {
   const shippingCost = cart.length > 0 ? 0 : 0; // Free shipping promo
   const totalWithShipping = cartTotal + shippingCost;
 
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(tabs)');
+    }
+  };
+
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.iconCircle}
-          onPress={() => router.back()}
+          onPress={handleBack}
           activeOpacity={0.8}
           accessibilityLabel="Go back">
           <Feather name="arrow-left" size={20} color={BrandColors.heading} />

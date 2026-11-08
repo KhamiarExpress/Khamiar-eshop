@@ -24,6 +24,14 @@ export default function SettingsScreen() {
   const [smsNotification, setSmsNotification] = useState(false);
   const [videoQuality, setVideoQuality] = useState('Auto');
 
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(tabs)/profile');
+    }
+  };
+
   const handleVideoQualitySelect = () => {
     Alert.alert(
       'Video Quality',
@@ -65,7 +73,7 @@ export default function SettingsScreen() {
           {/* Back Button */}
           <TouchableOpacity
             style={styles.headerCircleBtn}
-            onPress={() => router.back()}
+            onPress={handleBack}
             activeOpacity={0.8}
             accessibilityLabel="Go back">
             <Feather name="chevron-left" size={22} color="#1A1A1A" />

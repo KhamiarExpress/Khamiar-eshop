@@ -15,10 +15,12 @@ import { StatusBar } from 'expo-status-bar';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import { BrandColors, Spacing } from '@/constants/theme';
 import { useShop } from '@/context/ShopContext';
+import { useSafeBack } from '@/hooks/useSafeBack';
 
 export default function AccountManagementScreen() {
   const router = useRouter();
   const { user, logout } = useShop();
+  const goBack = useSafeBack('/settings');
 
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
   const [biometricLogin, setBiometricLogin] = useState(true);
@@ -50,7 +52,7 @@ export default function AccountManagementScreen() {
         <View style={styles.headerRow}>
           <TouchableOpacity
             style={styles.headerCircleBtn}
-            onPress={() => router.back()}
+            onPress={goBack}
             activeOpacity={0.8}
             accessibilityLabel="Go back">
             <Feather name="chevron-left" size={22} color={BrandColors.white} />

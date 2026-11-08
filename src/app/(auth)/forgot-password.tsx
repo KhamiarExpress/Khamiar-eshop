@@ -22,11 +22,19 @@ export default function ForgotPasswordScreen() {
   const [isFocused, setIsFocused] = useState(false);
   const [isSent, setIsSent] = useState(false);
 
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(auth)/login');
+    }
+  };
+
   const handleContinue = () => {
     setIsSent(true);
     setTimeout(() => {
       setIsSent(false);
-      router.back();
+      handleBack();
     }, 2000);
   };
 
@@ -46,7 +54,7 @@ export default function ForgotPasswordScreen() {
           <View style={styles.headerRow}>
             <TouchableOpacity
               style={styles.backButton}
-              onPress={() => router.back()}
+              onPress={handleBack}
               activeOpacity={0.8}
               accessibilityLabel="Go back">
               <Feather name="chevron-left" size={24} color={BrandColors.heading} />
@@ -156,7 +164,7 @@ export default function ForgotPasswordScreen() {
             {/* Return to Login */}
             <TouchableOpacity
               style={styles.backToLoginRow}
-              onPress={() => router.back()}
+              onPress={handleBack}
               activeOpacity={0.8}>
               <Feather name="arrow-left" size={16} color={BrandColors.primary} />
               <Text style={styles.backToLoginText}>Back to Sign In</Text>

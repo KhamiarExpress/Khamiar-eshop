@@ -12,10 +12,12 @@ import { StatusBar } from 'expo-status-bar';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import { BrandColors, Spacing } from '@/constants/theme';
 import { useShop } from '@/context/ShopContext';
+import { useSafeBack } from '@/hooks/useSafeBack';
 
 export default function ScanQrScreen() {
   const router = useRouter();
   const { user } = useShop();
+  const goBack = useSafeBack('/settings');
 
   const [mode, setMode] = useState<'scan' | 'myCode'>('scan');
   const [flashlightOn, setFlashlightOn] = useState(false);
@@ -33,7 +35,7 @@ export default function ScanQrScreen() {
         <View style={styles.headerRow}>
           <TouchableOpacity
             style={styles.headerCircleBtn}
-            onPress={() => router.back()}
+            onPress={goBack}
             activeOpacity={0.8}
             accessibilityLabel="Go back">
             <Feather name="chevron-left" size={22} color={BrandColors.white} />

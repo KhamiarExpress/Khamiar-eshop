@@ -14,9 +14,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import { BrandColors, Spacing } from '@/constants/theme';
+import { useSafeBack } from '@/hooks/useSafeBack';
 
 export default function MaterialLibraryScreen() {
   const router = useRouter();
+  const goBack = useSafeBack('/settings');
 
   const [cacheSize, setCacheSize] = useState('142.8 MB');
   const [clearing, setClearing] = useState(false);
@@ -39,7 +41,7 @@ export default function MaterialLibraryScreen() {
         <View style={styles.headerRow}>
           <TouchableOpacity
             style={styles.headerCircleBtn}
-            onPress={() => router.back()}
+            onPress={goBack}
             activeOpacity={0.8}
             accessibilityLabel="Go back">
             <Feather name="chevron-left" size={22} color={BrandColors.white} />
