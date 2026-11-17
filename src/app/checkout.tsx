@@ -24,35 +24,32 @@ interface PaymentMethodOption {
   id: string;
   name: string;
   subtitle: string;
-  badgeType: 'wallet' | 'cash' | 'card' | 'mpesa' | 'tigo' | 'airtel';
+  badgeType: 'mastercard' | 'paypal' | 'applepay' | 'wallet' | 'cash' | 'mpesa' | 'tigo';
   brandColor: string;
   brandText?: string;
 }
 
-const PAYMENT_OPTIONS: PaymentMethodOption[] = [
+const INITIAL_PAYMENT_OPTIONS: PaymentMethodOption[] = [
   {
-    id: 'wallet',
-    name: 'Avex Wallet Balance',
-    subtitle: 'Available: TSh 45,000 (Instant 1-Click)',
-    badgeType: 'wallet',
-    brandColor: '#FF5500',
-    brandText: 'AVX',
+    id: 'mastercard',
+    name: 'Master Card',
+    subtitle: '******** 8463',
+    badgeType: 'mastercard',
+    brandColor: '#EB001B',
   },
   {
-    id: 'cash',
-    name: 'Cash on Delivery',
-    subtitle: 'Pay with cash at your doorstep',
-    badgeType: 'cash',
-    brandColor: '#059669',
-    brandText: '💵',
+    id: 'paypal',
+    name: 'Paypal',
+    subtitle: 'orb*****@gmail.com',
+    badgeType: 'paypal',
+    brandColor: '#003087',
   },
   {
-    id: 'card',
-    name: '**** **** **** 3938',
-    subtitle: 'Expires 12/26 • CRDB Visa',
-    badgeType: 'card',
-    brandColor: '#1A1F71',
-    brandText: 'VISA',
+    id: 'applepay',
+    name: 'Apple Pay',
+    subtitle: '',
+    badgeType: 'applepay',
+    brandColor: '#000000',
   },
   {
     id: 'mpesa',
@@ -63,20 +60,20 @@ const PAYMENT_OPTIONS: PaymentMethodOption[] = [
     brandText: 'M',
   },
   {
-    id: 'tigo',
-    name: 'Tigo Pesa',
-    subtitle: '+255 714 ••• 789',
-    badgeType: 'tigo',
-    brandColor: '#00377B',
-    brandText: 'T',
+    id: 'wallet',
+    name: 'Avex Wallet',
+    subtitle: 'Available: TSh 45,000',
+    badgeType: 'wallet',
+    brandColor: '#FF5500',
+    brandText: 'AVX',
   },
   {
-    id: 'airtel',
-    name: 'Airtel Money',
-    subtitle: '+255 784 ••• 123',
-    badgeType: 'airtel',
-    brandColor: '#E30613',
-    brandText: 'A',
+    id: 'cash',
+    name: 'Cash on Delivery',
+    subtitle: 'Pay at doorstep',
+    badgeType: 'cash',
+    brandColor: '#059669',
+    brandText: '💵',
   },
 ];
 
@@ -86,7 +83,8 @@ export default function CheckoutScreen() {
   const { cart, cartTotal, selectedAddress, placeOrder } = useShop();
 
   const [deliveryType, setDeliveryType] = useState<'standard' | 'priority'>('standard');
-  const [selectedPaymentId, setSelectedPaymentId] = useState('card');
+  const [paymentOptions, setPaymentOptions] = useState<PaymentMethodOption[]>(INITIAL_PAYMENT_OPTIONS);
+  const [selectedPaymentId, setSelectedPaymentId] = useState('mastercard');
   const [isPaymentModalVisible, setIsPaymentModalVisible] = useState(false);
   const [isBalanceVisible, setIsBalanceVisible] = useState(true);
   const [walletBalance, setWalletBalance] = useState(45000);
@@ -101,7 +99,7 @@ export default function CheckoutScreen() {
   const finalTotal = Math.max(0, cartTotal + shippingFee - appliedDiscount);
 
   const selectedPayment =
-    PAYMENT_OPTIONS.find((p) => p.id === selectedPaymentId) || PAYMENT_OPTIONS[2];
+    paymentOptions.find((p) => p.id === selectedPaymentId) || paymentOptions[0];
 
   const handleApplyVoucher = (codeToApply?: string) => {
     const code = (codeToApply || voucherCode).trim().toUpperCase();
@@ -199,6 +197,83 @@ export default function CheckoutScreen() {
     }
   };
 
+  const handleAddNewPaymentMethod = () => {
+    Alert.alert(
+      'Add Payment Method',
+      'Choose a payment method to add to your Avex account:',
+      [
+        {
+          text: 'Debit / Credit Card',
+          onPress: () => {
+            if (Alert.prompt) {
+              Alert.prompt(
+                'Add Master Card',
+                'Enter the last 4 digits of your card:',
+                (val) => {
+                  const last4 = (val || '8463').slice(-4);
+                  const newCard: PaymentMethodOption = {
+                    id: `card-${Date.now()}`,
+                    name: 'Master Card',
+                    subtitle: `******** ${last4}`,
+                    badgeType: 'mastercard',
+                    brandColor: '#EB001B',
+                  };
+                  setPaymentOptions((prev) => [newCard, ...prev]);
+                  setSelectedPaymentId(newCard.id);
+                  Alert.alert('Card Added! 💳', `Master Card ending in ${last4} set as primary.`);
+                },
+                'plain-text',
+                '4589'
+              );
+            } else {
+              const newCard: PaymentMethodOption = {
+                id: `card-${Date.now()}`,
+                name: 'Master Card',
+                subtitle: '******** 4589',
+                badgeType: 'mastercard',
+                brandColor: '#EB001B',
+              };
+              setPaymentOptions((prev) => [newCard, ...prev]);
+              setSelectedPaymentId(newCard.id);
+              Alert.alert('Card Added! 💳', 'Master Card ending in 4589 set as primary.');
+            }
+          },
+        },
+        {
+          text: 'Mobile Money (M-Pesa / Tigo)',
+          onPress: () => {
+            const newMomo: PaymentMethodOption = {
+              id: `momo-${Date.now()}`,
+              name: 'Vodacom M-Pesa',
+              subtitle: '+255 755 ••• 888',
+              badgeType: 'mpesa',
+              brandColor: '#E11900',
+            };
+            setPaymentOptions((prev) => [...prev, newMomo]);
+            setSelectedPaymentId(newMomo.id);
+            Alert.alert('Mobile Money Connected! 📱', 'Vodacom M-Pesa account added successfully.');
+          },
+        },
+        {
+          text: 'PayPal Account',
+          onPress: () => {
+            const newPaypal: PaymentMethodOption = {
+              id: `paypal-${Date.now()}`,
+              name: 'Paypal',
+              subtitle: 'avex.user@gmail.com',
+              badgeType: 'paypal',
+              brandColor: '#003087',
+            };
+            setPaymentOptions((prev) => [...prev, newPaypal]);
+            setSelectedPaymentId(newPaypal.id);
+            Alert.alert('PayPal Linked! 🌐', 'PayPal account linked successfully.');
+          },
+        },
+        { text: 'Cancel', style: 'cancel' },
+      ]
+    );
+  };
+
   const totalItemsCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
   return (
@@ -270,64 +345,102 @@ export default function CheckoutScreen() {
           </View>
         </View>
 
-        {/* CARD 2: Selected Payment Method Card - Matching Screen 1 in Mockup */}
+        {/* CARD 2: Select Payment Method Card - Matching Screen 2 in Mockup */}
         <View style={styles.whiteCard}>
           <View style={styles.cardHeaderRow}>
-            <Text style={styles.cardSectionTitle}>Payment Method</Text>
+            <Text style={styles.cardSectionTitle}>Select Payment Method</Text>
             <TouchableOpacity
               onPress={() => setIsPaymentModalVisible(true)}
               activeOpacity={0.7}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-              <Text style={styles.changeActionText}>Change</Text>
+              <Text style={styles.changeActionText}>View Wallet</Text>
             </TouchableOpacity>
           </View>
 
+          {/* Grouped Payment Rows matching Mockup */}
+          <View style={styles.paymentMethodsList}>
+            {paymentOptions.map((opt, idx) => {
+              const isSelected = selectedPaymentId === opt.id;
+              const isLast = idx === paymentOptions.length - 1;
+
+              return (
+                <View key={opt.id}>
+                  <TouchableOpacity
+                    style={styles.paymentMethodRow}
+                    onPress={() => setSelectedPaymentId(opt.id)}
+                    activeOpacity={0.75}>
+                    <View style={styles.paymentMethodLeftCol}>
+                      {/* Brand Logo Badge */}
+                      {opt.badgeType === 'mastercard' && (
+                        <View style={styles.mastercardLogoWrap}>
+                          <View style={styles.mastercardRedCircle} />
+                          <View style={styles.mastercardOrangeCircle} />
+                        </View>
+                      )}
+                      {opt.badgeType === 'paypal' && (
+                        <View style={[styles.methodIconBadge, { backgroundColor: '#F0F4FA' }]}>
+                          <Ionicons name="logo-paypal" size={17} color="#003087" />
+                        </View>
+                      )}
+                      {opt.badgeType === 'applepay' && (
+                        <View style={[styles.methodIconBadge, { backgroundColor: '#F3F4F6' }]}>
+                          <Ionicons name="logo-apple" size={18} color="#000000" />
+                        </View>
+                      )}
+                      {opt.badgeType === 'mpesa' && (
+                        <View style={[styles.methodIconBadge, { backgroundColor: '#FEE2E2' }]}>
+                          <Text style={styles.mpesaBadgeText}>M</Text>
+                        </View>
+                      )}
+                      {opt.badgeType === 'tigo' && (
+                        <View style={[styles.methodIconBadge, { backgroundColor: '#EFF6FF' }]}>
+                          <Text style={styles.tigoBadgeText}>T</Text>
+                        </View>
+                      )}
+                      {opt.badgeType === 'wallet' && (
+                        <View style={[styles.methodIconBadge, { backgroundColor: '#FFF2EB' }]}>
+                          <Ionicons name="wallet" size={16} color={BrandColors.primary} />
+                        </View>
+                      )}
+                      {opt.badgeType === 'cash' && (
+                        <View style={[styles.methodIconBadge, { backgroundColor: '#ECFDF5' }]}>
+                          <Text style={{ fontSize: 16 }}>💵</Text>
+                        </View>
+                      )}
+
+                      <View style={styles.paymentMethodTextRow}>
+                        <Text style={styles.paymentMethodNameText}>{opt.name}</Text>
+                        {opt.subtitle ? (
+                          <Text style={styles.paymentMethodSubtitleText} numberOfLines={1}>
+                            {opt.subtitle}
+                          </Text>
+                        ) : null}
+                      </View>
+                    </View>
+
+                    {/* Radio / Checkmark Icon */}
+                    {isSelected ? (
+                      <View style={styles.blackCheckCircle}>
+                        <Feather name="check" size={13} color={BrandColors.white} />
+                      </View>
+                    ) : (
+                      <View style={styles.hollowRadioCircle} />
+                    )}
+                  </TouchableOpacity>
+
+                  {!isLast && <View style={styles.paymentRowDivider} />}
+                </View>
+              );
+            })}
+          </View>
+
+          {/* Centered "+ Add Payment Method" Pill Button */}
           <TouchableOpacity
-            style={styles.selectedPaymentBox}
-            onPress={() => setIsPaymentModalVisible(true)}
-            activeOpacity={0.85}>
-            <View style={styles.paymentLeftInfo}>
-              {selectedPayment.badgeType === 'card' && (
-                <View style={[styles.brandBadgeSquare, { backgroundColor: '#1A1F71' }]}>
-                  <Text style={styles.brandBadgeSquareText}>VISA</Text>
-                </View>
-              )}
-              {selectedPayment.badgeType === 'wallet' && (
-                <View style={[styles.brandBadgeSquare, { backgroundColor: BrandColors.primary }]}>
-                  <Ionicons name="wallet" size={16} color={BrandColors.white} />
-                </View>
-              )}
-              {selectedPayment.badgeType === 'cash' && (
-                <View style={[styles.brandBadgeSquare, { backgroundColor: '#ECFDF5' }]}>
-                  <Text style={{ fontSize: 16 }}>💵</Text>
-                </View>
-              )}
-              {selectedPayment.badgeType === 'mpesa' && (
-                <View style={[styles.brandBadgeSquare, { backgroundColor: '#E11900' }]}>
-                  <Text style={styles.brandBadgeSquareText}>M</Text>
-                </View>
-              )}
-              {selectedPayment.badgeType === 'tigo' && (
-                <View style={[styles.brandBadgeSquare, { backgroundColor: '#00377B' }]}>
-                  <Text style={styles.brandBadgeSquareText}>T</Text>
-                </View>
-              )}
-              {selectedPayment.badgeType === 'airtel' && (
-                <View style={[styles.brandBadgeSquare, { backgroundColor: '#E30613' }]}>
-                  <Text style={styles.brandBadgeSquareText}>A</Text>
-                </View>
-              )}
-
-              <View style={styles.paymentNameCol}>
-                <Text style={styles.selectedPaymentTitle}>{selectedPayment.name}</Text>
-                <Text style={styles.selectedPaymentSubtitle}>{selectedPayment.subtitle}</Text>
-              </View>
-            </View>
-
-            {/* Orange circular checkmark badge from mockup */}
-            <View style={styles.checkPillBadge}>
-              <Ionicons name="checkmark" size={14} color={BrandColors.white} />
-            </View>
+            style={styles.addPaymentMethodPillBtn}
+            onPress={handleAddNewPaymentMethod}
+            activeOpacity={0.8}>
+            <Feather name="plus" size={15} color="#1E1E24" style={{ marginRight: 6 }} />
+            <Text style={styles.addPaymentMethodText}>Add Payment Method</Text>
           </TouchableOpacity>
         </View>
 
@@ -634,7 +747,7 @@ export default function CheckoutScreen() {
 
             {/* PAYMENT METHODS LIST - Exactly matching Screen 2 */}
             <View style={styles.optionsList}>
-              {PAYMENT_OPTIONS.map((opt) => {
+              {paymentOptions.map((opt) => {
                 const isSelected = selectedPaymentId === opt.id;
 
                 return (
@@ -645,14 +758,25 @@ export default function CheckoutScreen() {
                     activeOpacity={0.85}>
                     <View style={styles.optLeftRow}>
                       {/* Brand Logo badge */}
+                      {opt.badgeType === 'mastercard' && (
+                        <View style={styles.mastercardLogoWrap}>
+                          <View style={styles.mastercardRedCircle} />
+                          <View style={styles.mastercardOrangeCircle} />
+                        </View>
+                      )}
+                      {opt.badgeType === 'paypal' && (
+                        <View style={[styles.methodIconBadge, { backgroundColor: '#F0F4FA' }]}>
+                          <Ionicons name="logo-paypal" size={17} color="#003087" />
+                        </View>
+                      )}
+                      {opt.badgeType === 'applepay' && (
+                        <View style={[styles.methodIconBadge, { backgroundColor: '#F3F4F6' }]}>
+                          <Ionicons name="logo-apple" size={18} color="#000000" />
+                        </View>
+                      )}
                       {opt.badgeType === 'cash' && (
                         <View style={[styles.optBadgeBox, { backgroundColor: '#E6F9F0' }]}>
                           <Text style={{ fontSize: 18 }}>💵</Text>
-                        </View>
-                      )}
-                      {opt.badgeType === 'card' && (
-                        <View style={[styles.optBadgeBox, { backgroundColor: '#1A1F71' }]}>
-                          <Text style={styles.visaBadgeText}>VISA</Text>
                         </View>
                       )}
                       {opt.badgeType === 'wallet' && (
@@ -668,11 +792,6 @@ export default function CheckoutScreen() {
                       {opt.badgeType === 'tigo' && (
                         <View style={[styles.optBadgeBox, { backgroundColor: '#00377B' }]}>
                           <Text style={styles.telcoBadgeText}>T</Text>
-                        </View>
-                      )}
-                      {opt.badgeType === 'airtel' && (
-                        <View style={[styles.optBadgeBox, { backgroundColor: '#E30613' }]}>
-                          <Text style={styles.telcoBadgeText}>A</Text>
                         </View>
                       )}
 
@@ -810,55 +929,112 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: BrandColors.primary,
   },
-  selectedPaymentBox: {
+  paymentMethodsList: {
+    marginTop: 2,
+  },
+  paymentMethodRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#FAFAFC',
-    borderRadius: BorderRadius.lg,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: '#EFEFEF',
+    paddingVertical: 12,
   },
-  paymentLeftInfo: {
+  paymentMethodLeftCol: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     flex: 1,
+    paddingRight: 10,
   },
-  brandBadgeSquare: {
-    width: 40,
-    height: 40,
-    borderRadius: 10,
+  mastercardLogoWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: 34,
+    height: 26,
+    justifyContent: 'center',
+  },
+  mastercardRedCircle: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: '#EB001B',
+  },
+  mastercardOrangeCircle: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: '#F79E1B',
+    marginLeft: -8,
+    opacity: 0.95,
+  },
+  methodIconBadge: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  brandBadgeSquareText: {
-    color: BrandColors.white,
-    fontWeight: '900',
+  mpesaBadgeText: {
     fontSize: 13,
-    letterSpacing: 0.5,
+    fontWeight: '900',
+    color: '#DC2626',
   },
-  paymentNameCol: {
+  tigoBadgeText: {
+    fontSize: 13,
+    fontWeight: '900',
+    color: '#1D4ED8',
+  },
+  paymentMethodTextRow: {
     flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
-  selectedPaymentTitle: {
-    fontSize: 14,
+  paymentMethodNameText: {
+    fontSize: 14.5,
     fontWeight: '700',
     color: BrandColors.heading,
   },
-  selectedPaymentSubtitle: {
-    fontSize: 11.5,
-    color: BrandColors.secondaryText,
-    marginTop: 2,
+  paymentMethodSubtitleText: {
+    fontSize: 13,
+    color: '#9CA3AF',
+    fontWeight: '500',
   },
-  checkPillBadge: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: BrandColors.primary,
+  blackCheckCircle: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: '#1E1E24',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  hollowRadioCircle: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 1.5,
+    borderColor: '#D1D5DB',
+    backgroundColor: 'transparent',
+  },
+  paymentRowDivider: {
+    height: 1,
+    backgroundColor: '#F3F4F6',
+    marginVertical: 2,
+  },
+  addPaymentMethodPillBtn: {
+    backgroundColor: '#F9FAFB',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    borderRadius: 24,
+    height: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 14,
+  },
+  addPaymentMethodText: {
+    fontSize: 13.5,
+    fontWeight: '600',
+    color: '#1E1E24',
   },
   routeContainer: {
     marginTop: 4,

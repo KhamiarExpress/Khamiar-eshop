@@ -4,8 +4,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  Platform,
-  Alert,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -19,9 +17,6 @@ import Animated, {
   withDelay,
 } from 'react-native-reanimated';
 import { BrandColors, BorderRadius, Spacing, Shadows } from '@/constants/theme';
-import { formatTSh } from '@/data/mockData';
-import { SuccessBadge } from '@/components/SuccessBadge';
-import { AnimatedConfetti } from '@/components/AnimatedConfetti';
 
 export default function OrderSuccessScreen() {
   const router = useRouter();
@@ -32,25 +27,37 @@ export default function OrderSuccessScreen() {
   }>();
 
   const orderId = params.orderId || 'AVX-892104';
-  const totalAmount = Number(params.total) || 35592;
-  const estimatedDelivery = params.deliveryDate || 'Within 3-5 business days';
 
   // Animation values
-  const badgeScale = useSharedValue(0.1);
+  const badgeScale = useSharedValue(0.2);
   const badgeOpacity = useSharedValue(0);
-  const cardTranslateY = useSharedValue(30);
+  const cardTranslateY = useSharedValue(50);
   const cardOpacity = useSharedValue(0);
+  const sparklesScale = useSharedValue(0.4);
 
   useEffect(() => {
-    badgeScale.value = withSpring(1, { damping: 11, stiffness: 100 });
-    badgeOpacity.value = withTiming(1, { duration: 400 });
+    badgeScale.value = withSpring(1, { damping: 12, stiffness: 120 });
+    badgeOpacity.value = withTiming(1, { duration: 350 });
 
-    cardTranslateY.value = withDelay(300, withSpring(0, { damping: 14, stiffness: 100 }));
-    cardOpacity.value = withDelay(300, withTiming(1, { duration: 400 }));
-  }, [badgeOpacity, badgeScale, cardOpacity, cardTranslateY]);
+    sparklesScale.value = withDelay(
+      200,
+      withSpring(1, { damping: 10, stiffness: 100 })
+    );
+
+    cardTranslateY.value = withDelay(
+      150,
+      withSpring(0, { damping: 14, stiffness: 100 })
+    );
+    cardOpacity.value = withDelay(150, withTiming(1, { duration: 400 }));
+  }, [badgeOpacity, badgeScale, cardOpacity, cardTranslateY, sparklesScale]);
 
   const animatedBadgeStyle = useAnimatedStyle(() => ({
     transform: [{ scale: badgeScale.value }],
+    opacity: badgeOpacity.value,
+  }));
+
+  const animatedSparklesStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: sparklesScale.value }],
     opacity: badgeOpacity.value,
   }));
 
@@ -59,8 +66,8 @@ export default function OrderSuccessScreen() {
     opacity: cardOpacity.value,
   }));
 
-  const handleCopyOrderId = () => {
-    Alert.alert('Order Number Copied', `#${orderId} copied to clipboard.`);
+  const handleGoHome = () => {
+    router.replace('/(tabs)');
   };
 
   const handleTrackOrder = () => {
@@ -72,80 +79,80 @@ export default function OrderSuccessScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
 
-      {/* Confetti celebration burst */}
-      <AnimatedConfetti />
+      {/* Dimmed Background Container - Replicating Screen 3 in Mockup */}
+      <View style={styles.dimmedBackdrop}>
+        {/* Subtle ghost checkout background to give the authentic layered sheet look */}
+        <SafeAreaView edges={['top']} style={styles.ghostHeaderArea}>
+          <View style={styles.ghostHeader}>
+            <View style={styles.ghostCircle} />
+            <Text style={styles.ghostTitle}>Checkout</Text>
+            <View style={styles.ghostCircle} />
+          </View>
+        </SafeAreaView>
+      </View>
 
-      <SafeAreaView edges={['top', 'bottom']} style={styles.safeContainer}>
-        <View style={styles.content}>
-          {/* Badge Stage */}
-          <Animated.View style={[styles.badgeWrap, animatedBadgeStyle]}>
-            <SuccessBadge size={110} badgeColor="#FFF2EB" checkColor={BrandColors.primary} />
+      {/* Main White Bottom Sheet Card - Exact match to Screen 3 */}
+      <Animated.View style={[styles.bottomCard, animatedCardStyle]}>
+        {/* Central Badge Container with Sparkles */}
+        <View style={styles.badgeStage}>
+          {/* Decorative Sparkle Particles around the badge */}
+          <Animated.View style={[styles.sparklesLayer, animatedSparklesStyle]}>
+            <View style={[styles.sparkleDot, { top: 0, left: 35, width: 6, height: 6 }]} />
+            <View style={[styles.sparkleDot, { top: 12, right: 30, width: 4, height: 4 }]} />
+            <View style={[styles.sparkleDot, { top: 38, left: 10, width: 5, height: 5 }]} />
+            <View style={[styles.sparkleDot, { top: 44, right: 12, width: 6, height: 6 }]} />
+            <View style={[styles.sparkleDot, { bottom: 20, left: 24, width: 4, height: 4 }]} />
+            <View style={[styles.sparkleDot, { bottom: 16, right: 26, width: 5, height: 5 }]} />
+            <View style={[styles.sparkleStar, { top: 6, right: 60 }]}>
+              <Ionicons name="sparkles" size={12} color="#9CA3AF" />
+            </View>
+            <View style={[styles.sparkleStar, { bottom: 8, left: 45 }]}>
+              <Ionicons name="sparkles" size={11} color="#9CA3AF" />
+            </View>
           </Animated.View>
 
-          <Text style={styles.title}>Order Confirmed!</Text>
-          <Text style={styles.subtitle}>
-            Thank you for shopping with Avex. Your package is being packed and prepared for express dispatch.
-          </Text>
-
-          {/* Receipt Card */}
-          <Animated.View style={[styles.receiptCard, animatedCardStyle]}>
-            <View style={styles.receiptRow}>
-              <Text style={styles.receiptLabel}>Order Number</Text>
-              <TouchableOpacity
-                style={styles.orderIdPill}
-                onPress={handleCopyOrderId}
-                activeOpacity={0.7}>
-                <Text style={styles.orderIdText}>#{orderId}</Text>
-                <Feather name="copy" size={13} color={BrandColors.primary} />
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.divider} />
-
-            <View style={styles.receiptRow}>
-              <Text style={styles.receiptLabel}>Estimated Delivery</Text>
-              <View style={styles.deliveryBadge}>
-                <Ionicons name="time-outline" size={13} color={BrandColors.heading} />
-                <Text style={styles.deliveryDateText}>{estimatedDelivery}</Text>
+          {/* Concentric Double Ring Checkmark Emblem - Exact Match */}
+          <Animated.View style={[styles.concentricCheckmarkWrap, animatedBadgeStyle]}>
+            <View style={styles.outerRing}>
+              <View style={styles.innerDarkCircle}>
+                <Feather name="check" size={36} color={BrandColors.white} />
               </View>
             </View>
-
-            <View style={styles.divider} />
-
-            <View style={styles.receiptRow}>
-              <Text style={styles.receiptLabel}>Shipping Carrier</Text>
-              <Text style={styles.carrierText}>Avex Express</Text>
-            </View>
-
-            <View style={styles.divider} />
-
-            <View style={styles.receiptRow}>
-              <Text style={styles.receiptLabel}>Total Paid</Text>
-              <Text style={styles.totalPaidText}>{formatTSh(totalAmount)}</Text>
-            </View>
           </Animated.View>
         </View>
 
-        {/* Action Buttons */}
-        <View style={styles.bottomBar}>
+        {/* Headings - Exact Match to Screen 3 */}
+        <Text style={styles.orderSuccessTitle}>Order Successful!</Text>
+        <Text style={styles.orderSuccessSubtitle}>
+          We&apos;re preparing your order.{'\n'}See updates in My Orders.
+        </Text>
+
+        {/* Order ID Pill Tag */}
+        <View style={styles.orderTagPill}>
+          <Text style={styles.orderTagText}>Order #{orderId}</Text>
+        </View>
+
+        {/* Action Buttons - Exact Match to Screen 3 */}
+        <View style={styles.actionsContainer}>
+          {/* Button 1: Go Home (Dark Full Width Pill) */}
           <TouchableOpacity
-            style={styles.trackBtn}
-            onPress={handleTrackOrder}
+            style={styles.goHomeBtn}
+            onPress={handleGoHome}
             activeOpacity={0.88}>
-            <Feather name="truck" size={18} color={BrandColors.white} />
-            <Text style={styles.trackBtnText}>Track Order</Text>
+            <Text style={styles.goHomeBtnText}>Go Home</Text>
           </TouchableOpacity>
 
+          {/* Button 2: Track your order (Secondary Link/Button) */}
           <TouchableOpacity
-            style={styles.continueBtn}
-            onPress={() => router.replace('/(tabs)')}
-            activeOpacity={0.8}>
-            <Text style={styles.continueBtnText}>Continue Shopping</Text>
+            style={styles.trackOrderBtn}
+            onPress={handleTrackOrder}
+            activeOpacity={0.75}>
+            <Text style={styles.trackOrderBtnText}>Track your order</Text>
           </TouchableOpacity>
         </View>
-      </SafeAreaView>
+      </Animated.View>
     </View>
   );
 }
@@ -153,127 +160,157 @@ export default function OrderSuccessScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: BrandColors.white,
+    backgroundColor: '#272930',
+    justifyContent: 'flex-end',
   },
-  safeContainer: {
-    flex: 1,
-    justifyContent: 'space-between',
+  dimmedBackdrop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(25, 27, 33, 0.78)',
+  },
+  ghostHeaderArea: {
     paddingHorizontal: Spacing.regular,
-    paddingVertical: Spacing.medium,
+    paddingTop: Spacing.small,
   },
-  content: {
+  ghostHeader: {
+    flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: Spacing.large,
+    justifyContent: 'space-between',
+    opacity: 0.35,
   },
-  badgeWrap: {
-    marginBottom: Spacing.medium,
+  ghostCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#4B5563',
   },
-  title: {
-    fontSize: 24,
-    fontWeight: '800',
-    color: BrandColors.heading,
-    letterSpacing: -0.3,
-    marginBottom: 8,
-    textAlign: 'center',
+  ghostTitle: {
+    color: '#E5E7EB',
+    fontSize: 17,
+    fontWeight: '700',
   },
-  subtitle: {
-    fontSize: 13.5,
-    color: BrandColors.secondaryText,
-    textAlign: 'center',
-    lineHeight: 20,
-    maxWidth: 320,
-    marginBottom: Spacing.large,
-  },
-  receiptCard: {
+  bottomCard: {
+    backgroundColor: BrandColors.white,
+    borderTopLeftRadius: 36,
+    borderTopRightRadius: 36,
+    paddingHorizontal: Spacing.extraLarge,
+    paddingTop: 36,
+    paddingBottom: Spacing.massive,
+    alignItems: 'center',
     width: '100%',
-    backgroundColor: BrandColors.cardGray,
-    borderRadius: BorderRadius.xl,
-    padding: Spacing.regular,
-    borderWidth: 1,
-    borderColor: '#ECECEC',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -6 },
+    shadowOpacity: 0.22,
+    shadowRadius: 18,
+    elevation: 12,
+  },
+  badgeStage: {
+    width: 140,
+    height: 140,
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'relative',
+    marginBottom: 20,
+  },
+  sparklesLayer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  sparkleDot: {
+    position: 'absolute',
+    borderRadius: 9999,
+    backgroundColor: '#9CA3AF',
+  },
+  sparkleStar: {
+    position: 'absolute',
+  },
+  concentricCheckmarkWrap: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  outerRing: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: '#E5E7EB',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 5,
+    borderColor: '#F3F4F6',
     ...Shadows.soft,
   },
-  receiptRow: {
-    flexDirection: 'row',
+  innerDarkCircle: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: '#1E1E24',
+    justifyContent: 'center',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 4,
   },
-  receiptLabel: {
-    fontSize: 13,
-    color: BrandColors.secondaryText,
-    fontWeight: '500',
-  },
-  orderIdPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#FFF2EB',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: BorderRadius.xs,
-  },
-  orderIdText: {
-    fontSize: 12.5,
-    fontWeight: '800',
-    color: BrandColors.primary,
-  },
-  deliveryBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  deliveryDateText: {
-    fontSize: 13,
-    fontWeight: '700',
+  orderSuccessTitle: {
+    fontSize: 24,
+    fontWeight: '900',
     color: BrandColors.heading,
+    textAlign: 'center',
+    letterSpacing: -0.3,
   },
-  carrierText: {
-    fontSize: 13,
+  orderSuccessSubtitle: {
+    fontSize: 14,
+    color: BrandColors.secondaryText,
+    textAlign: 'center',
+    marginTop: 8,
+    lineHeight: 20,
+    maxWidth: 260,
+  },
+  orderTagPill: {
+    backgroundColor: '#F3F4F6',
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: BorderRadius.full,
+    marginTop: 12,
+    marginBottom: 24,
+  },
+  orderTagText: {
+    fontSize: 12,
     fontWeight: '700',
-    color: BrandColors.success,
+    color: BrandColors.secondaryText,
+    letterSpacing: 0.5,
   },
-  totalPaidText: {
+  actionsContainer: {
+    width: '100%',
+    gap: 12,
+  },
+  goHomeBtn: {
+    backgroundColor: '#1E1E24',
+    height: 54,
+    borderRadius: BorderRadius.full,
+    justifyContent: 'center',
+    alignItems: 'center',
+    ...Shadows.card,
+  },
+  goHomeBtnText: {
+    color: BrandColors.white,
     fontSize: 16,
     fontWeight: '800',
-    color: BrandColors.heading,
   },
-  divider: {
-    height: 1,
-    backgroundColor: '#ECECEC',
-    marginVertical: 10,
-  },
-  bottomBar: {
-    gap: 10,
-    paddingBottom: Platform.select({ ios: 10, android: 16 }),
-  },
-  trackBtn: {
-    backgroundColor: BrandColors.primary,
+  trackOrderBtn: {
     height: 48,
     borderRadius: BorderRadius.full,
-    flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    ...Shadows.primaryBtn,
+    alignItems: 'center',
+    backgroundColor: 'transparent',
   },
-  trackBtnText: {
-    color: BrandColors.white,
+  trackOrderBtnText: {
+    color: BrandColors.heading,
     fontSize: 15,
-    fontWeight: '700',
-  },
-  continueBtn: {
-    backgroundColor: BrandColors.cardGray,
-    height: 48,
-    borderRadius: BorderRadius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: '#ECECEC',
-  },
-  continueBtnText: {
-    color: BrandColors.heading,
-    fontSize: 14,
     fontWeight: '700',
   },
 });
