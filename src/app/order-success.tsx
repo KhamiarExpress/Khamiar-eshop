@@ -82,30 +82,74 @@ export default function OrderSuccessScreen() {
     <View style={styles.container}>
       <StatusBar style="dark" />
 
-      {/* Frosted White / Light Blurred Background Layer - Matching Mockup */}
+      {/* Authentic Background Layer: Exact Checkout Screen with Payment Methods from Screen 2 */}
       <View style={styles.dimmedBackdrop}>
-        {/* Subtle ghost checkout background in light blurred aesthetic */}
-        <SafeAreaView edges={['top']} style={styles.ghostHeaderArea}>
-          <View style={styles.ghostHeader}>
-            <View style={styles.ghostCircle} />
-            <Text style={styles.ghostTitle}>Checkout</Text>
-            <View style={styles.ghostCircle} />
+        <SafeAreaView edges={['top']} style={styles.bgHeaderArea}>
+          {/* Header matching Mockup Screen 2 & 3 */}
+          <View style={styles.bgHeader}>
+            <View style={styles.bgHeaderBtn}>
+              <Feather name="chevron-left" size={20} color="#111827" />
+            </View>
+            <Text style={styles.bgHeaderTitle}>Checkout</Text>
+            <View style={styles.bgHeaderBtn}>
+              <Feather name="more-vertical" size={18} color="#111827" />
+            </View>
           </View>
 
-          {/* Ghost card behind the frosted white sheet */}
-          <View style={styles.ghostCardPreview}>
-            <View style={styles.ghostRow}>
-              <View style={styles.ghostLogoBox} />
-              <View style={styles.ghostLineWide} />
-              <View style={styles.ghostRadio} />
+          {/* Payment Method Card - Exactly matching Mockup Screen 2 & 3 */}
+          <View style={styles.bgPaymentCard}>
+            {/* Row 1: Master Card */}
+            <View style={styles.bgPaymentRow}>
+              <View style={styles.bgRowLeft}>
+                <View style={styles.mastercardLogoWrap}>
+                  <View style={styles.mastercardRedCircle} />
+                  <View style={styles.mastercardOrangeCircle} />
+                </View>
+                <Text style={styles.bgPaymentName}>Master Card</Text>
+                <Text style={styles.bgPaymentSubtitle}>******** 8463</Text>
+              </View>
+              <View style={styles.bgBlackCheckCircle}>
+                <Feather name="check" size={11} color="#FFFFFF" />
+              </View>
             </View>
-            <View style={styles.ghostRow}>
-              <View style={styles.ghostLogoBox} />
-              <View style={[styles.ghostLineWide, { width: 95 }]} />
-              <View style={styles.ghostRadio} />
+
+            <View style={styles.bgRowDivider} />
+
+            {/* Row 2: Paypal */}
+            <View style={styles.bgPaymentRow}>
+              <View style={styles.bgRowLeft}>
+                <View style={[styles.bgMethodIconBadge, { backgroundColor: '#F0F4FA' }]}>
+                  <Ionicons name="logo-paypal" size={16} color="#003087" />
+                </View>
+                <Text style={styles.bgPaymentName}>Paypal</Text>
+                <Text style={styles.bgPaymentSubtitle}>orb*****@gmail.com</Text>
+              </View>
+              <View style={styles.bgHollowRadioCircle} />
+            </View>
+
+            <View style={styles.bgRowDivider} />
+
+            {/* Row 3: Apple Pay */}
+            <View style={styles.bgPaymentRow}>
+              <View style={styles.bgRowLeft}>
+                <View style={[styles.bgMethodIconBadge, { backgroundColor: '#F3F4F6' }]}>
+                  <Ionicons name="logo-apple" size={17} color="#000000" />
+                </View>
+                <Text style={styles.bgPaymentName}>Apple Pay</Text>
+              </View>
+              <View style={styles.bgHollowRadioCircle} />
+            </View>
+
+            {/* Centered + Add Payment Method Button */}
+            <View style={styles.bgAddPaymentPill}>
+              <Feather name="plus" size={14} color="#111827" style={{ marginRight: 6 }} />
+              <Text style={styles.bgAddPaymentText}>Add Payment Method</Text>
             </View>
           </View>
         </SafeAreaView>
+
+        {/* Translucent wash overlay */}
+        <View style={styles.washOverlay} />
       </View>
 
       {/* Main White Bottom Sheet Card - Exact match to Screen 3 */}
@@ -190,60 +234,133 @@ const styles = StyleSheet.create({
     bottom: 0,
     backgroundColor: 'rgba(245, 245, 248, 0.88)',
   },
-  ghostHeaderArea: {
+  bgHeaderArea: {
     paddingHorizontal: Spacing.regular,
     paddingTop: Spacing.small,
   },
-  ghostHeader: {
+  bgHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    opacity: 0.55,
+    marginBottom: 16,
   },
-  ghostCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+  bgHeaderBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#ECECEF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    ...Shadows.soft,
   },
-  ghostTitle: {
-    color: '#374151',
+  bgHeaderTitle: {
     fontSize: 17,
     fontWeight: '700',
+    color: '#111827',
   },
-  ghostCardPreview: {
-    backgroundColor: 'rgba(255, 255, 255, 0.75)',
-    borderRadius: 20,
-    marginTop: 18,
-    padding: 16,
+  bgPaymentCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 22,
+    padding: 18,
     borderWidth: 1,
-    borderColor: 'rgba(229, 231, 235, 0.8)',
-    gap: 12,
+    borderColor: '#ECECEF',
+    ...Shadows.soft,
   },
-  ghostRow: {
+  bgPaymentRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    paddingVertical: 10,
   },
-  ghostLogoBox: {
+  bgRowLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+  },
+  mastercardLogoWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
     width: 32,
+    height: 22,
+    justifyContent: 'center',
+  },
+  mastercardRedCircle: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: '#EB001B',
+  },
+  mastercardOrangeCircle: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: '#F79E1B',
+    marginLeft: -7,
+    opacity: 0.95,
+  },
+  bgMethodIconBadge: {
+    width: 30,
+    height: 30,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  bgPaymentName: {
+    fontSize: 14.5,
+    fontWeight: '600',
+    color: '#111827',
+  },
+  bgPaymentSubtitle: {
+    fontSize: 12.5,
+    color: '#9CA3AF',
+    marginLeft: 'auto',
+    marginRight: 14,
+  },
+  bgRowDivider: {
+    height: 1,
+    backgroundColor: '#F3F4F6',
+  },
+  bgBlackCheckCircle: {
+    width: 20,
     height: 20,
-    borderRadius: 4,
-    backgroundColor: '#E5E7EB',
+    borderRadius: 10,
+    backgroundColor: '#1E1E24',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  ghostLineWide: {
-    width: 120,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: '#E5E7EB',
+  bgHollowRadioCircle: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 1.5,
+    borderColor: '#D1D5DB',
   },
-  ghostRadio: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: '#D1D5DB',
+  bgAddPaymentPill: {
+    backgroundColor: '#F9FAFB',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    borderRadius: 22,
+    height: 42,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 14,
+  },
+  bgAddPaymentText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#111827',
+  },
+  washOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(255, 255, 255, 0.42)',
   },
   bottomCard: {
     backgroundColor: BrandColors.white,
