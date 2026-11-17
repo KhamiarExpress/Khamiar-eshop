@@ -9,6 +9,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Feather, Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -97,46 +98,50 @@ export default function OrderSuccessScreen() {
       <Animated.View style={[styles.bottomCard, animatedCardStyle]}>
         {/* Central Badge Container with Sparkles */}
         <View style={styles.badgeStage}>
-          {/* Decorative Sparkle Particles around the badge */}
+          {/* Celebratory Sparkle Particles in Avex Brand Colors */}
           <Animated.View style={[styles.sparklesLayer, animatedSparklesStyle]}>
-            <View style={[styles.sparkleDot, { top: 0, left: 35, width: 6, height: 6 }]} />
-            <View style={[styles.sparkleDot, { top: 12, right: 30, width: 4, height: 4 }]} />
-            <View style={[styles.sparkleDot, { top: 38, left: 10, width: 5, height: 5 }]} />
-            <View style={[styles.sparkleDot, { top: 44, right: 12, width: 6, height: 6 }]} />
-            <View style={[styles.sparkleDot, { bottom: 20, left: 24, width: 4, height: 4 }]} />
-            <View style={[styles.sparkleDot, { bottom: 16, right: 26, width: 5, height: 5 }]} />
-            <View style={[styles.sparkleStar, { top: 6, right: 60 }]}>
-              <Ionicons name="sparkles" size={12} color="#9CA3AF" />
+            <View style={[styles.sparkleDot, { top: 0, left: 35, width: 7, height: 7, backgroundColor: '#FFB800' }]} />
+            <View style={[styles.sparkleDot, { top: 12, right: 30, width: 5, height: 5, backgroundColor: BrandColors.primary }]} />
+            <View style={[styles.sparkleDot, { top: 38, left: 10, width: 6, height: 6, backgroundColor: '#FF6B00' }]} />
+            <View style={[styles.sparkleDot, { top: 44, right: 12, width: 7, height: 7, backgroundColor: '#FFB800' }]} />
+            <View style={[styles.sparkleDot, { bottom: 20, left: 24, width: 5, height: 5, backgroundColor: BrandColors.primary }]} />
+            <View style={[styles.sparkleDot, { bottom: 16, right: 26, width: 6, height: 6, backgroundColor: '#FFA07A' }]} />
+            <View style={[styles.sparkleStar, { top: 6, right: 58 }]}>
+              <Ionicons name="sparkles" size={14} color="#FFB800" />
             </View>
-            <View style={[styles.sparkleStar, { bottom: 8, left: 45 }]}>
-              <Ionicons name="sparkles" size={11} color="#9CA3AF" />
+            <View style={[styles.sparkleStar, { bottom: 8, left: 42 }]}>
+              <Ionicons name="sparkles" size={13} color={BrandColors.primary} />
             </View>
           </Animated.View>
 
-          {/* Concentric Double Ring Checkmark Emblem - Exact Match */}
+          {/* Concentric Double Ring Checkmark Emblem - Avex Vibrant Brand Styling */}
           <Animated.View style={[styles.concentricCheckmarkWrap, animatedBadgeStyle]}>
             <View style={styles.outerRing}>
-              <View style={styles.innerDarkCircle}>
-                <Feather name="check" size={36} color={BrandColors.white} />
-              </View>
+              <LinearGradient
+                colors={['#FF6B00', '#FF3D00']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.innerOrangeCircle}>
+                <Feather name="check" size={38} color={BrandColors.white} />
+              </LinearGradient>
             </View>
           </Animated.View>
         </View>
 
-        {/* Headings - Exact Match to Screen 3 */}
+        {/* Headings */}
         <Text style={styles.orderSuccessTitle}>Order Successful!</Text>
         <Text style={styles.orderSuccessSubtitle}>
           We&apos;re preparing your order.{'\n'}See updates in My Orders.
         </Text>
 
-        {/* Order ID Pill Tag */}
+        {/* Order ID Pill Tag - Avex Brand Styled */}
         <View style={styles.orderTagPill}>
           <Text style={styles.orderTagText}>Order #{orderId}</Text>
         </View>
 
-        {/* Action Buttons - Exact Match to Screen 3 */}
+        {/* Action Buttons - Brand Colored */}
         <View style={styles.actionsContainer}>
-          {/* Button 1: Go Home (Dark Full Width Pill) */}
+          {/* Button 1: Go Home (Avex Vibrant Orange Full Width Pill) */}
           <TouchableOpacity
             style={styles.goHomeBtn}
             onPress={handleGoHome}
@@ -144,7 +149,7 @@ export default function OrderSuccessScreen() {
             <Text style={styles.goHomeBtnText}>Go Home</Text>
           </TouchableOpacity>
 
-          {/* Button 2: Track your order (Secondary Link/Button) */}
+          {/* Button 2: Track your order (Secondary Avex Pill) */}
           <TouchableOpacity
             style={styles.trackOrderBtn}
             onPress={handleTrackOrder}
@@ -160,7 +165,7 @@ export default function OrderSuccessScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#272930',
+    backgroundColor: 'rgba(26, 26, 30, 0.75)',
     justifyContent: 'flex-end',
   },
   dimmedBackdrop: {
@@ -169,7 +174,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(25, 27, 33, 0.78)',
+    backgroundColor: 'rgba(18, 18, 22, 0.65)',
   },
   ghostHeaderArea: {
     paddingHorizontal: Spacing.regular,
@@ -237,23 +242,28 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   outerRing: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    backgroundColor: '#E5E7EB',
+    width: 98,
+    height: 98,
+    borderRadius: 49,
+    backgroundColor: '#FFF2EB',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 5,
-    borderColor: '#F3F4F6',
-    ...Shadows.soft,
+    borderColor: '#FFE0D1',
+    shadowColor: BrandColors.primary,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.22,
+    shadowRadius: 14,
+    elevation: 6,
   },
-  innerDarkCircle: {
+  innerOrangeCircle: {
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: '#1E1E24',
+    backgroundColor: BrandColors.primary,
     justifyContent: 'center',
     alignItems: 'center',
+    ...Shadows.primaryBtn,
   },
   orderSuccessTitle: {
     fontSize: 24,
@@ -268,20 +278,22 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 8,
     lineHeight: 20,
-    maxWidth: 260,
+    maxWidth: 270,
   },
   orderTagPill: {
-    backgroundColor: '#F3F4F6',
-    paddingHorizontal: 12,
-    paddingVertical: 4,
+    backgroundColor: '#FFF2EB',
+    paddingHorizontal: 14,
+    paddingVertical: 5,
     borderRadius: BorderRadius.full,
-    marginTop: 12,
+    borderWidth: 1,
+    borderColor: '#FFD9C6',
+    marginTop: 14,
     marginBottom: 24,
   },
   orderTagText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: BrandColors.secondaryText,
+    fontSize: 12.5,
+    fontWeight: '800',
+    color: BrandColors.primary,
     letterSpacing: 0.5,
   },
   actionsContainer: {
@@ -289,12 +301,12 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   goHomeBtn: {
-    backgroundColor: '#1E1E24',
+    backgroundColor: BrandColors.primary,
     height: 54,
     borderRadius: BorderRadius.full,
     justifyContent: 'center',
     alignItems: 'center',
-    ...Shadows.card,
+    ...Shadows.primaryBtn,
   },
   goHomeBtnText: {
     color: BrandColors.white,
@@ -302,15 +314,17 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   trackOrderBtn: {
-    height: 48,
+    height: 50,
     borderRadius: BorderRadius.full,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'transparent',
+    backgroundColor: '#FFF2EB',
+    borderWidth: 1.5,
+    borderColor: '#FFD9C6',
   },
   trackOrderBtnText: {
-    color: BrandColors.heading,
+    color: BrandColors.primary,
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '800',
   },
 });

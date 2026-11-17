@@ -111,7 +111,7 @@ export default function AccountManagementScreen() {
 
             <TouchableOpacity
               style={styles.row}
-              onPress={() => router.push('/address/index')}
+              onPress={() => router.push('/address')}
               activeOpacity={0.7}>
               <View>
                 <Text style={styles.rowLabel}>Shipping Addresses</Text>

@@ -22,7 +22,7 @@ export default function AddAddressScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ fromCheckout?: string }>();
   const isFromCheckout = params.fromCheckout === 'true';
-  const goBack = useSafeBack('/address/index');
+  const goBack = useSafeBack('/address');
 
   const { addAddress } = useShop();
 

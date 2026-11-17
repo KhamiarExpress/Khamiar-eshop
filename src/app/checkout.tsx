@@ -451,7 +451,7 @@ export default function CheckoutScreen() {
             <TouchableOpacity
               onPress={() =>
                 router.push({
-                  pathname: '/address/index',
+                  pathname: '/address',
                   params: { fromCheckout: 'true' },
                 })
               }
