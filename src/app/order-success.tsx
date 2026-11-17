@@ -80,16 +80,30 @@ export default function OrderSuccessScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
 
-      {/* Dimmed Background Container - Replicating Screen 3 in Mockup */}
+      {/* Frosted White / Light Blurred Background Layer - Matching Mockup */}
       <View style={styles.dimmedBackdrop}>
-        {/* Subtle ghost checkout background to give the authentic layered sheet look */}
+        {/* Subtle ghost checkout background in light blurred aesthetic */}
         <SafeAreaView edges={['top']} style={styles.ghostHeaderArea}>
           <View style={styles.ghostHeader}>
             <View style={styles.ghostCircle} />
             <Text style={styles.ghostTitle}>Checkout</Text>
             <View style={styles.ghostCircle} />
+          </View>
+
+          {/* Ghost card behind the frosted white sheet */}
+          <View style={styles.ghostCardPreview}>
+            <View style={styles.ghostRow}>
+              <View style={styles.ghostLogoBox} />
+              <View style={styles.ghostLineWide} />
+              <View style={styles.ghostRadio} />
+            </View>
+            <View style={styles.ghostRow}>
+              <View style={styles.ghostLogoBox} />
+              <View style={[styles.ghostLineWide, { width: 95 }]} />
+              <View style={styles.ghostRadio} />
+            </View>
           </View>
         </SafeAreaView>
       </View>
@@ -165,7 +179,7 @@ export default function OrderSuccessScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: 'rgba(26, 26, 30, 0.75)',
+    backgroundColor: '#EBEBF0',
     justifyContent: 'flex-end',
   },
   dimmedBackdrop: {
@@ -174,7 +188,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(18, 18, 22, 0.65)',
+    backgroundColor: 'rgba(245, 245, 248, 0.88)',
   },
   ghostHeaderArea: {
     paddingHorizontal: Spacing.regular,
@@ -184,18 +198,52 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    opacity: 0.35,
+    opacity: 0.55,
   },
   ghostCircle: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#4B5563',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
   },
   ghostTitle: {
-    color: '#E5E7EB',
+    color: '#374151',
     fontSize: 17,
     fontWeight: '700',
+  },
+  ghostCardPreview: {
+    backgroundColor: 'rgba(255, 255, 255, 0.75)',
+    borderRadius: 20,
+    marginTop: 18,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(229, 231, 235, 0.8)',
+    gap: 12,
+  },
+  ghostRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  ghostLogoBox: {
+    width: 32,
+    height: 20,
+    borderRadius: 4,
+    backgroundColor: '#E5E7EB',
+  },
+  ghostLineWide: {
+    width: 120,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#E5E7EB',
+  },
+  ghostRadio: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: '#D1D5DB',
   },
   bottomCard: {
     backgroundColor: BrandColors.white,
@@ -207,10 +255,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: '100%',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: -6 },
-    shadowOpacity: 0.22,
-    shadowRadius: 18,
-    elevation: 12,
+    shadowOffset: { width: 0, height: -8 },
+    shadowOpacity: 0.08,
+    shadowRadius: 20,
+    elevation: 16,
   },
   badgeStage: {
     width: 140,
@@ -314,17 +362,15 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   trackOrderBtn: {
-    height: 50,
+    height: 52,
     borderRadius: BorderRadius.full,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#FFF2EB',
-    borderWidth: 1.5,
-    borderColor: '#FFD9C6',
+    backgroundColor: '#F3F4F6',
   },
   trackOrderBtnText: {
-    color: BrandColors.primary,
+    color: '#111827',
     fontSize: 15,
-    fontWeight: '800',
+    fontWeight: '700',
   },
 });
